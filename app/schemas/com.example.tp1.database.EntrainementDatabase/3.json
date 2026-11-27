@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "9dfe092cc23e0b94c7108ee3014fec4a",
+    "identityHash": "b151aa99cad9712f08cdbca8046205a2",
     "entities": [
       {
         "tableName": "entrainements",
@@ -72,7 +72,7 @@
       },
       {
         "tableName": "exercices_seance",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `entrainementId` INTEGER NOT NULL, `idExterne` TEXT NOT NULL, `nom` TEXT NOT NULL, `cible` TEXT NOT NULL, `equipement` TEXT NOT NULL, `series` INTEGER NOT NULL, `repetitions` INTEGER NOT NULL, `charge` REAL NOT NULL, `tempRappelPrevue` INTEGER NOT NULL, `rappelIsActif` INTEGER NOT NULL, `rappelIsEnovyer` INTEGER NOT NULL, `distance` REAL NOT NULL, `duree` INTEGER NOT NULL, FOREIGN KEY(`entrainementId`) REFERENCES `entrainements`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `entrainementId` INTEGER NOT NULL, `idExterne` TEXT NOT NULL, `nom` TEXT NOT NULL, `cible` TEXT NOT NULL, `equipement` TEXT NOT NULL, `series` INTEGER NOT NULL, `repetitions` INTEGER NOT NULL, `charge` REAL NOT NULL, `tempRappelPrevue` INTEGER NOT NULL DEFAULT 0, `rappelIsActif` INTEGER NOT NULL DEFAULT 0, `rappelIsEnovyer` INTEGER NOT NULL DEFAULT 0, `distance` REAL NOT NULL DEFAULT 0.0, `duree` INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(`entrainementId`) REFERENCES `entrainements`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -132,31 +132,36 @@
             "fieldPath": "tempRappelPrevue",
             "columnName": "tempRappelPrevue",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0"
           },
           {
             "fieldPath": "rappelIsActif",
             "columnName": "rappelIsActif",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0"
           },
           {
             "fieldPath": "rappelIsEnovyer",
             "columnName": "rappelIsEnovyer",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0"
           },
           {
             "fieldPath": "distance",
             "columnName": "distance",
             "affinity": "REAL",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0.0"
           },
           {
             "fieldPath": "duree",
             "columnName": "duree",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -193,7 +198,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9dfe092cc23e0b94c7108ee3014fec4a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b151aa99cad9712f08cdbca8046205a2')"
     ]
   }
 }
