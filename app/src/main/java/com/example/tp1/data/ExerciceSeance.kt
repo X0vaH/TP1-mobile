@@ -14,9 +14,9 @@ data class ExerciceSeance(
     val repetitions: Int,
     val charge: Double,
     // Information pour les rappels de séance
-    val tempRappelPrevue: Long,
-    val rappelIsActif: Boolean,
-    val rappelIsEnovyer: Boolean,
-    val distance: Float,
-    val duree: Int
+    val tempRappelPrevue: Long = 0,
+    val rappelIsActif: Boolean = false,
+    val rappelIsEnovyer: Boolean = false,
+    val distance: Float = 0.0f,
+    val duree: Int = 0
 )
