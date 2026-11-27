@@ -29,5 +29,11 @@ data class ExerciceSeanceEntity(
     // Informations propres à la séance
     val series: Int,
     val repetitions: Int,
-    val charge: Double
+    val charge: Double,
+    // Information pour les rappels de séance
+    val tempRappelPrevue: Long,
+    val rappelIsActif: Boolean,
+    val rappelIsEnovyer: Boolean,
+    val distance: Float,
+    val duree: Int
 )
