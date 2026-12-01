@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import java.text.NumberFormat
+import java.util.Locale
 
 class CreateEntrainementsViewModel(
     private val repository: IEntrainementRepository,
@@ -295,7 +297,10 @@ private fun ExerciceSeance.toForm(): ExerciceFormUiState {
         equipement = equipement,
         series = series.toString(),
         repetitions = repetitions.toString(),
-        charge = charge.toString()
+        // Séparateur décimal de la région (62,5 en français, 62.5 en anglais); la validation accepte les deux
+        charge = NumberFormat.getNumberInstance(Locale.getDefault())
+            .apply { isGroupingUsed = false; maximumFractionDigits = 2 }
+            .format(charge)
     )
 }
 

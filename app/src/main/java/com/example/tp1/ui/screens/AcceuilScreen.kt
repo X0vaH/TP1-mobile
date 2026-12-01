@@ -31,7 +31,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tp1.R
 import com.example.tp1.ui.preview.entrainementsApercu
 import com.example.tp1.ui.theme.TrainingApp
+import com.example.tp1.ui.components.BoutonLangue
+import com.example.tp1.ui.components.LangueApp
 import com.example.tp1.ui.components.ProchaineSeanceCard
+import com.example.tp1.ui.components.changerLangueApp
 import com.example.tp1.viewmodel.AccueilUiState
 import com.example.tp1.viewmodel.EntrainementsViewModel
 import com.example.tp1.util.formaterPourcentage
@@ -50,7 +53,8 @@ fun AccueilScreen(
         uiState = uiState,
         onSeanceClick = onSeanceClick,
         onListClick = onListClick,
-        onCreerClick = onCreerClick
+        onCreerClick = onCreerClick,
+        onLangueChoisie = ::changerLangueApp
     )
 }
 
@@ -60,10 +64,16 @@ fun AccueilContent(
     uiState: AccueilUiState,
     onSeanceClick: (Int) -> Unit,
     onListClick: () -> Unit,
-    onCreerClick: () -> Unit
+    onCreerClick: () -> Unit,
+    onLangueChoisie: (LangueApp) -> Unit = {}
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = { BoutonLangue(onLangueChoisie = onLangueChoisie) }
+            )
+        }
     ) { padding ->
         when {
             uiState.isLoading -> Box(

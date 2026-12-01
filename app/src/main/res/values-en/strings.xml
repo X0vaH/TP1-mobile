@@ -131,4 +131,7 @@
     <string name="erreur_acces_movebase">MoveBase access denied. Check your RapidAPI key and subscription.</string>
     <string name="erreur_limite_movebase">RapidAPI request limit reached. Try again later.</string>
     <string name="erreur_serveur_movebase">MoveBase server error: %1$d.</string>
+
+    <!-- Language picker (home) -->
+    <string name="changer_langue_cd">Change language</string>
 </resources>
