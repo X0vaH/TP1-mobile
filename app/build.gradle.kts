@@ -90,4 +90,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     // WorkManager : vérification périodique des rappels de séance
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.security.crypto)
 }
