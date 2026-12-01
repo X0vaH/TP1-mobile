@@ -9,6 +9,8 @@ import com.example.tp1.data.ExerciceSeance
 import com.example.tp1.data.TypeActivite
 import com.example.tp1.network.ExerciceDTO
 import com.example.tp1.repository.IEntrainementRepository
+import com.example.tp1.util.ExceptionLocalisee
+import com.example.tp1.util.versMessageUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -33,7 +35,7 @@ class CreateEntrainementsViewModel(
             viewModelScope.launch {
                 try {
                     val seance = repository.obtenirAvecExercices(entrainementId)
-                        ?: throw IllegalArgumentException("Cette séance n'existe plus.")
+                        ?: throw ExceptionLocalisee(R.string.erreur_seance_inexistante)
                     entrainementOriginal = seance
                     _uiState.value = CreateEntrainementsUiState(
                         titre = seance.titre,
@@ -48,7 +50,7 @@ class CreateEntrainementsViewModel(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    _uiState.update { it.copy(isLoading = false, erreur = e.message ?: "Impossible de charger la séance.") }
+                    _uiState.update { it.copy(isLoading = false, erreur = e.versMessageUi(R.string.erreur_chargement_seance)) }
                 }
             }
         }
@@ -160,7 +162,7 @@ class CreateEntrainementsViewModel(
                         it.copy(
                             recherche = it.recherche.copy(
                                 isSearching = false,
-                                erreur = e.message ?: "Erreur lors de la recherche."
+                                erreur = e.versMessageUi(R.string.erreur_recherche)
                             )
                         )
                     }
@@ -277,7 +279,7 @@ class CreateEntrainementsViewModel(
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        erreur = e.message
+                        erreur = e.versMessageUi(R.string.erreur_enregistrement)
                     )
                 }
             }
@@ -308,9 +310,9 @@ private fun ExerciceDTO.toForm(): ExerciceFormUiState {
 
 private fun ExerciceFormUiState.valider(): ExerciceFormUiState {
     return copy(
-        erreurSeries = if ((series.toIntOrNull() ?: 0) < 1) "Le nombre de séries doit être un entier d'au moins 1" else null,
-        erreurRepetitions = if ((repetitions.toIntOrNull() ?: 0) < 1) "Le nombre de répétitions doit être un entier d'au moins 1" else null,
-        erreurCharge = if ((charge.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() } ?: -1.0) < 0.0) "La charge doit être un nombre positif ou nul" else null
+        erreurSeries = if ((series.toIntOrNull() ?: 0) < 1) R.string.erreur_series else null,
+        erreurRepetitions = if ((repetitions.toIntOrNull() ?: 0) < 1) R.string.erreur_repetitions else null,
+        erreurCharge = if ((charge.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() } ?: -1.0) < 0.0) R.string.erreur_charge else null
     )
 }
 

@@ -12,6 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -21,6 +23,14 @@ import androidx.compose.ui.unit.dp
 import com.example.tp1.R
 import com.example.tp1.data.ExerciceSeance
 import com.example.tp1.ui.theme.TrainingApp
+import com.example.tp1.util.MessageUi
+import com.example.tp1.util.distanceSelonRegion
+import com.example.tp1.util.formaterDate
+import com.example.tp1.util.formaterDuree
+import com.example.tp1.util.formaterHeure
+import com.example.tp1.util.formaterNombre
+import com.example.tp1.util.localeCourante
+import com.example.tp1.util.utiliseMilles
 import com.example.tp1.viewmodel.ConsignesUiState
 
 @Composable
@@ -61,7 +71,7 @@ fun ExercicesDetailSection(
 
         consignes.erreur?.let { erreur ->
             Text(
-                text = stringResource(R.string.erreur_chargement, erreur),
+                text = stringResource(R.string.erreur_chargement, erreur.resoudre()),
                 color = MaterialTheme.colorScheme.error
             )
             OutlinedButton(onClick = onReessayerClick) {
@@ -76,6 +86,8 @@ private fun ExerciceDetailCard(
     exercice: ExerciceSeance,
     consigne: String?
 ) {
+    val locale = localeCourante()
+    val context = LocalContext.current
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -91,13 +103,45 @@ private fun ExerciceDetailCard(
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                stringResource(R.string.exercice_series_repetitions, exercice.series, exercice.repetitions),
+                stringResource(
+                    R.string.exercice_series_repetitions,
+                    pluralStringResource(R.plurals.nombre_series, exercice.series, exercice.series),
+                    pluralStringResource(R.plurals.nombre_repetitions, exercice.repetitions, exercice.repetitions)
+                ),
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
-                stringResource(R.string.exercice_charge, exercice.charge.toString().removeSuffix(".0")),
+                stringResource(R.string.exercice_charge, formaterNombre(exercice.charge, locale)),
                 style = MaterialTheme.typography.bodyMedium
             )
+            // Distance (stockée en km) : convertie en milles selon la région de l'appareil
+            if (exercice.distance > 0f) {
+                Text(
+                    stringResource(
+                        if (utiliseMilles(locale)) R.string.exercice_distance_mi else R.string.exercice_distance_km,
+                        formaterNombre(distanceSelonRegion(exercice.distance, locale), locale)
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            // Durée (stockée en secondes) : MM:SS ou H:MM:SS
+            if (exercice.duree > 0) {
+                Text(
+                    stringResource(R.string.exercice_duree, formaterDuree(exercice.duree)),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            // Rappel (stocké en UTC) : affiché dans le fuseau et le format 12 h / 24 h de l'appareil
+            if (exercice.rappelIsActif && exercice.tempRappelPrevue > 0) {
+                Text(
+                    stringResource(
+                        R.string.exercice_rappel,
+                        formaterDate(exercice.tempRappelPrevue, locale),
+                        formaterHeure(exercice.tempRappelPrevue, locale, context)
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
             if (consigne != null) {
                 Text(consigne, style = MaterialTheme.typography.bodySmall)
             }
@@ -108,7 +152,8 @@ private fun ExerciceDetailCard(
 private val exercicesApercu = listOf(
     ExerciceSeance(
         idExterne = "0024", nom = "barbell bench front squat", cible = "quads",
-        equipement = "barbell", series = 3, repetitions = 10, charge = 60.0
+        equipement = "barbell", series = 3, repetitions = 1, charge = 62.5,
+        distance = 5.2f, duree = 1835, rappelIsActif = true, tempRappelPrevue = 1_796_140_800_000
     )
 )
 
@@ -130,7 +175,7 @@ fun ExercicesDetailSectionErreurPreview() {
     TrainingApp {
         ExercicesDetailSection(
             exercices = exercicesApercu,
-            consignes = ConsignesUiState(erreur = "Impossible de joindre MoveBase."),
+            consignes = ConsignesUiState(erreur = MessageUi(R.string.erreur_reseau_movebase)),
             onReessayerClick = {}
         )
     }

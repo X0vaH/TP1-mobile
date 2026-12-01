@@ -3,6 +3,7 @@ package com.example.tp1.viewmodel
 import com.example.tp1.data.Entrainement
 import com.example.tp1.data.TypeActivite
 import com.example.tp1.network.ExerciceDTO
+import com.example.tp1.util.MessageUi
 
 data class EntrainementsUiState(
     val entrainements: List<Entrainement> = emptyList(),
@@ -13,7 +14,7 @@ data class EntrainementsUiState(
     val filtreFavoris: Boolean = false,
     val typeActiviteSelectionne: TypeActivite? = null,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: MessageUi? = null,
     val entrainementSelectionne: Entrainement? = null
 ) {
     val entrainementsFiltres: List<Entrainement>
@@ -31,7 +32,7 @@ data class EntrainementsUiState(
 data class RechercheMoveBaseUiState(
     val query: String = "",
     val isSearching: Boolean = false,
-    val erreur: String? = null,
+    val erreur: MessageUi? = null,
     val resultats: List<ExerciceDTO> = emptyList(),
     val afficherResultats: Boolean = false,
     val idImportEnCours: String? = null,

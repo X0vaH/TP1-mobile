@@ -3,6 +3,7 @@ package com.example.tp1.viewmodel
 import androidx.annotation.StringRes
 import com.example.tp1.data.TypeActivite
 import com.example.tp1.network.ExerciceDTO
+import com.example.tp1.util.MessageUi
 
 data class CreateEntrainementsUiState (
     val titre: String = "",
@@ -16,14 +17,13 @@ data class CreateEntrainementsUiState (
     @StringRes val erreurTitre: Int? = null,
     @StringRes val erreurActivite: Int? = null,
     @StringRes val erreurLieu: Int? = null,
-    val erreurExterieur: String? = null,
+    @StringRes val erreurExterieur: Int? = null,
     @StringRes val erreurIntensite: Int? = null,
-    val erreurNotes: String? = null,
+    @StringRes val erreurNotes: Int? = null,
     val isSaving: Boolean = false,
     val isLoading: Boolean = false,
     val estModification: Boolean = false,
-    val erreur: String? = null
-
+    val erreur: MessageUi? = null
 )
 
 // Champs numériques en String (saisie texte)
@@ -35,9 +35,9 @@ data class ExerciceFormUiState(
     val series: String = "3",
     val repetitions: String = "10",
     val charge: String = "0",
-    val erreurSeries: String? = null,
-    val erreurRepetitions: String? = null,
-    val erreurCharge: String? = null
+    @StringRes val erreurSeries: Int? = null,
+    @StringRes val erreurRepetitions: Int? = null,
+    @StringRes val erreurCharge: Int? = null
 )
 
 data class RechercheExerciceUiState(
@@ -45,6 +45,6 @@ data class RechercheExerciceUiState(
     val query: String = "",
     val isSearching: Boolean = false,
     val rechercheEffectuee: Boolean = false,
-    val erreur: String? = null,
+    val erreur: MessageUi? = null,
     val resultats: List<ExerciceDTO> = emptyList()
 )

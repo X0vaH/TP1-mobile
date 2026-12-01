@@ -53,6 +53,11 @@ android {
         compose = true
         buildConfig = true
     }
+    // Permet de choisir la langue de l'application dans les paramètres Android (13+).
+    // La langue par défaut (dossier values) est déclarée dans res/resources.properties.
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 dependencies {
