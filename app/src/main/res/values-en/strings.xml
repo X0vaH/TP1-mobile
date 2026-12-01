@@ -1,0 +1,137 @@
+<resources>
+    <string name="langue_api">en</string>
+
+    <plurals name="compteur_seances">
+        <item quantity="one">%1$d / %2$d session completed</item>
+        <item quantity="other">%1$d / %2$d sessions completed</item>
+    </plurals>
+    <string name="pourcentage_progression">%1$s progress</string>
+    <string name="titre_prochaine_seance">Next session</string>
+    <string name="aucune_seance_a_venir">No upcoming session</string>
+    <string name="tous_les_entrainements">All workouts</string>
+    <string name="activite_form_lbl">Activity</string>
+    <string name="titre_form_lbl">Title</string>
+    <string name="lieu_form_lbl">Location</string>
+    <string name="erreur_form_lbl">Error: %1$s</string>
+    <string name="creer_form_btn_txt">Create</string>
+    <string name="intensite_form_lbl">Intensity: %1$d</string>
+    <string name="rechercher_titre">Search by title</string>
+    <string name="filtre_favoris">Favorites</string>
+    <string name="filtre_tous">All</string>
+    <string name="aucun_entrainement_trouve">No workout found</string>
+    <string name="creer_entrainement_cd">Create a workout</string>
+    <string name="recherche_cd">Search</string>
+    <string name="retirer_favoris">Remove from favorites</string>
+    <string name="ajouter_favoris">Add to favorites</string>
+    <string name="txt_details">Details</string>
+    <string name="retour">Back</string>
+    <string name="supprimer">Delete</string>
+    <string name="label_activite">Activity</string>
+    <string name="label_lieu">Location</string>
+    <string name="lieu_exterieur">Outdoor</string>
+    <string name="lieu_interieur">Indoor</string>
+    <string name="label_intensite">Intensity</string>
+    <string name="label_notes">Notes / Instructions</string>
+    <string name="seance_completee">Session completed</string>
+    <string name="entrainement_introuvable">Workout not found</string>
+    <string name="annuler">Cancel</string>
+    <string name="dialogue_suppression_titre">Delete this workout?</string>
+    <string name="dialogue_suppression_message">Do you really want to delete “%1$s”? This action cannot be undone.</string>
+    <string name="oui">Yes</string>
+    <string name="non">No</string>
+    <string name="card_activite">Activity: %1$s</string>
+    <string name="card_lieu">Location: %1$s</string>
+    <string name="card_exterieur">Outdoors: %1$s</string>
+    <string name="card_intensite">Intensity: %1$d/10</string>
+    <string name="card_notes">Notes: %1$s</string>
+    <string name="erreur_chargement">Error: %1$s</string>
+    <string name="chargement_cd">Loading</string>
+
+    <string name="activite_musculation">Strength training</string>
+    <string name="activite_course">Running</string>
+    <string name="activite_velo">Cycling</string>
+    <string name="activite_natation">Swimming</string>
+    <string name="activite_yoga">Yoga</string>
+    <string name="activite_autre">Other</string>
+    <string name="erreur_location">Location is required</string>
+    <string name="error_intensity">Intensity is required</string>
+    <string name="error_title">The title must contain at least 3 characters</string>
+    <string name="error_activity_type">Activity type is required</string>
+    <string name="erreur_intensite_plage">Intensity must be between 1 and 10</string>
+    <string name="erreur_series">The number of sets must be a whole number of at least 1</string>
+    <string name="erreur_repetitions">The number of reps must be a whole number of at least 1</string>
+    <string name="erreur_charge">The weight must be zero or a positive number</string>
+
+    <string name="modifier_seance">Edit session</string>
+    <string name="enregistrer_modifications">Save changes</string>
+
+    <string name="exercices_titre">Exercises</string>
+    <string name="ajouter_exercice">Add an exercise</string>
+    <string name="aucun_exercice">No exercise added</string>
+    <string name="retirer_exercice">Remove exercise %1$s</string>
+    <string name="label_series">Sets</string>
+    <string name="label_repetitions">Reps</string>
+    <string name="label_charge">Weight (kg)</string>
+    <string name="exercice_cible">Target muscle: %1$s</string>
+    <string name="recherche_exercice_titre">Search for an exercise</string>
+    <string name="recherche_exercice_label">Keyword</string>
+    <string name="rechercher">Search</string>
+    <string name="fermer">Close</string>
+    <string name="aucun_resultat_exercice">No English exercise found</string>
+    <plurals name="nombre_series">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <plurals name="nombre_repetitions">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <string name="exercice_series_repetitions">%1$s × %2$s</string>
+    <string name="exercice_charge">Weight: %1$s kg</string>
+    <string name="exercice_equipement">Equipment: %1$s</string>
+    <string name="exercice_distance_km">Distance: %1$s km</string>
+    <string name="exercice_distance_mi">Distance: %1$s mi</string>
+    <string name="exercice_duree">Duration: %1$s</string>
+    <string name="exercice_rappel">Reminder: %1$s at %2$s</string>
+    <string name="reessayer">Retry</string>
+    <string name="chargement_consignes_cd">Loading instructions</string>
+
+    <!-- MoveBase search (list screen) -->
+    <string name="recherche_movebase_label">Search MoveBase (e.g. squat)</string>
+    <string name="rechercher_exercices_cd">Search exercises</string>
+    <plurals name="resultats_movebase_titre">
+        <item quantity="one">%1$d MoveBase result</item>
+        <item quantity="other">%1$d MoveBase results</item>
+    </plurals>
+    <string name="aucun_exercice_pour">No exercise found for “%1$s”.</string>
+    <string name="ajouter">Add</string>
+    <string name="ajoute">Added</string>
+    <string name="ajouter_exercice_cd">Add exercise %1$s</string>
+    <string name="importation_en_cours_cd">Import in progress</string>
+
+    <!-- Exercise imported from MoveBase -->
+    <string name="import_lieu_defaut">Gym</string>
+    <string name="import_notes_cible">Target muscle: %1$s</string>
+    <string name="import_notes_equipement">Equipment: %1$s</string>
+    <string name="import_notes_source">MoveBase source: %1$s</string>
+
+    <!-- Error messages -->
+    <string name="erreur_seance_inexistante">This session no longer exists.</string>
+    <string name="erreur_chargement_seance">Unable to load the session.</string>
+    <string name="erreur_chargement_donnees">Unable to load workouts.</string>
+    <string name="erreur_enregistrement">Unable to save the session.</string>
+    <string name="erreur_recherche">An error occurred while searching.</string>
+    <string name="erreur_importation">An error occurred while importing.</string>
+    <string name="erreur_mot_cle_requis">Please enter a keyword.</string>
+    <string name="erreur_cle_api">The RapidAPI key is not configured.</string>
+    <string name="erreur_exercice_inconnu">Unknown exercise.</string>
+    <string name="erreur_recherche_movebase">The MoveBase search failed.</string>
+    <string name="erreur_chargement_exercice">Loading the exercise failed.</string>
+    <string name="erreur_reseau_movebase">Unable to reach MoveBase. Check your Internet connection. Your saved sessions remain available and editable offline.</string>
+    <string name="erreur_acces_movebase">MoveBase access denied. Check your RapidAPI key and subscription.</string>
+    <string name="erreur_limite_movebase">RapidAPI request limit reached. Try again later.</string>
+    <string name="erreur_serveur_movebase">MoveBase server error: %1$d.</string>
+
+    <!-- Language picker (home) -->
+    <string name="changer_langue_cd">Change language</string>
+</resources>

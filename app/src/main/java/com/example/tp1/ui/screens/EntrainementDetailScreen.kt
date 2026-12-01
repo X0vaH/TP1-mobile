@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -29,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -189,15 +192,26 @@ private fun DetailCorps(
                 onReessayerClick = onReessayerConsignes
             )
         }
+        // Toute la ligne est une seule cible tactile : TalkBack lit « Séance complétée, interrupteur, activé »
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp) // cible tactile d'au moins 48 dp
+                .toggleable(
+                    value = entrainement.estComplete,
+                    role = Role.Switch,
+                    onValueChange = { onCompleteChange() }
+                ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(stringResource(R.string.seance_completee))
+            Text(
+                text = stringResource(R.string.seance_completee),
+                modifier = Modifier.weight(1f)
+            )
             Switch(
                 checked = entrainement.estComplete,
-                onCheckedChange = { onCompleteChange() }
+                onCheckedChange = null
             )
         }
     }
