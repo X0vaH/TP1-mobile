@@ -6,6 +6,8 @@ import com.example.tp1.network.ExerciceApiService
 import com.example.tp1.network.RetrofitInstance
 import com.example.tp1.repository.FournisseurTexte
 import com.example.tp1.repository.RoomEntrainementRepository
+import com.example.tp1.sensor.AccelerometreDetecteurSecousse
+import com.example.tp1.sensor.IDetecteurSecousse
 
 class EntrainementApplication : Application() {
     val database by lazy { EntrainementDatabase.getInstance(this) }
@@ -18,4 +20,5 @@ class EntrainementApplication : Application() {
         // Le texte est lu au moment de l'appel : il suit la langue courante de l'application
         FournisseurTexte { id, arguments -> getString(id, *arguments) }
     )}
+    val detecteurSecousse: IDetecteurSecousse by lazy { AccelerometreDetecteurSecousse(this) }
 }

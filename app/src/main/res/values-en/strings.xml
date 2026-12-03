@@ -134,4 +134,11 @@
 
     <!-- Language picker (home) -->
     <string name="changer_langue_cd">Change language</string>
+
+    <!-- Shake suggestion (dashboard) -->
+    <string name="surprenez_moi">Surprise me</string>
+    <string name="suggestion_titre">Workout suggestion</string>
+    <string name="suggestion_message">How about \"%1$s\" (%2$s)?</string>
+    <string name="voir_la_fiche">View details</string>
+    <string name="aucune_seance_a_suggerer">No workout to suggest</string>
 </resources>

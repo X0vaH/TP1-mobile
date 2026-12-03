@@ -13,6 +13,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,24 +37,29 @@ import com.example.tp1.ui.components.LangueApp
 import com.example.tp1.ui.components.ProchaineSeanceCard
 import com.example.tp1.ui.components.changerLangueApp
 import com.example.tp1.viewmodel.AccueilUiState
-import com.example.tp1.viewmodel.EntrainementsViewModel
+import com.example.tp1.ui.components.SuggestionSeanceDialog
+import com.example.tp1.viewmodel.AccueilViewModel
+import com.example.tp1.viewmodel.SuggestionSeanceUiState
 import com.example.tp1.util.formaterPourcentage
 import com.example.tp1.util.localeCourante
 
 @Composable
 fun AccueilScreen(
-    viewModel: EntrainementsViewModel,
+    viewModel: AccueilViewModel,
     onSeanceClick: (Int) -> Unit,
     onListClick: () -> Unit,
     onCreerClick: () -> Unit
 ) {
-    val uiState by viewModel.accueilUiState.collectAsStateWithLifecycle()
+    // Collecté avec le cycle de vie : l'écoute du capteur s'arrête dès que le tableau de bord n'est plus visible.
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     AccueilContent(
         uiState = uiState,
         onSeanceClick = onSeanceClick,
         onListClick = onListClick,
         onCreerClick = onCreerClick,
+        onSurprenezMoiClick = viewModel::suggerer,
+        onFermerSuggestion = viewModel::fermerSuggestion,
         onLangueChoisie = ::changerLangueApp
     )
 }
@@ -65,8 +71,21 @@ fun AccueilContent(
     onSeanceClick: (Int) -> Unit,
     onListClick: () -> Unit,
     onCreerClick: () -> Unit,
+    onSurprenezMoiClick: () -> Unit,
+    onFermerSuggestion: () -> Unit,
     onLangueChoisie: (LangueApp) -> Unit = {}
 ) {
+    if (uiState.suggestion.dialogueVisible) {
+        SuggestionSeanceDialog(
+            suggestion = uiState.suggestion.suggestion,
+            onVoirFiche = { id ->
+                onFermerSuggestion()
+                onSeanceClick(id)
+            },
+            onFermer = onFermerSuggestion
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -144,6 +163,14 @@ fun AccueilContent(
                 ) {
                     Text(stringResource(R.string.creer_entrainement_cd))
                 }
+
+                // Toujours présent : même suggestion que la secousse, y compris sans accéléromètre.
+                OutlinedButton(
+                    onClick = onSurprenezMoiClick,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.surprenez_moi))
+                }
             }
         }
     }
@@ -162,7 +189,9 @@ fun AccueilPreview() {
             ),
             onSeanceClick = {},
             onListClick = {},
-            onCreerClick = {}
+            onCreerClick = {},
+            onSurprenezMoiClick = {},
+            onFermerSuggestion = {}
         )
     }
 }
@@ -176,11 +205,14 @@ fun AccueilToutCompletePreview() {
                 totalSeances = 3,
                 seancesCompletees = 3,
                 prochaineSeance = null,
-                isLoading = false
+                isLoading = false,
+                suggestion = SuggestionSeanceUiState(dialogueVisible = true)
             ),
             onSeanceClick = {},
             onListClick = {},
-            onCreerClick = {}
+            onCreerClick = {},
+            onSurprenezMoiClick = {},
+            onFermerSuggestion = {}
         )
     }
 }

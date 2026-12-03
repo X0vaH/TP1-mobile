@@ -26,7 +26,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,24 +45,21 @@ import com.example.tp1.ui.theme.TrainingApp
 import com.example.tp1.ui.components.ConfirmationSuppressionDialog
 import com.example.tp1.ui.components.DetailChamp
 import com.example.tp1.viewmodel.EntrainementDetailUiState
-import com.example.tp1.viewmodel.EntrainementsViewModel
+import com.example.tp1.viewmodel.EntrainementDetailViewModel
 
 @Composable
 fun EntrainementDetailScreen(
-    id: Int,
-    viewModel: EntrainementsViewModel,
+    viewModel: EntrainementDetailViewModel,
     onBack: () -> Unit,
     onModifierClick: () -> Unit = {}
 ) {
-    val uiState by viewModel.detailUiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(id) { viewModel.chargerDetail(id) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     EntrainementDetailContent(
         uiState = uiState,
         onBack = onBack,
         onModifierClick = onModifierClick,
-        onCompleteChange = { viewModel.basculerComplete(id) },
+        onCompleteChange = viewModel::basculerComplete,
         onReessayerConsignes = viewModel::reessayerConsignes,
         onSupprimerClick = viewModel::afficherDialogueSuppression,
         onAnnulerSuppression = viewModel::masquerDialogueSuppression,
