@@ -36,6 +36,10 @@ interface EntrainementDAO {
     @Query("SELECT * FROM entrainements ORDER BY titre ASC")
     suspend fun chargerTousLesEntrainements() : List<EntrainementEntity>
 
+    // Seuls la distance et la durée sont conservées à la fin d'un suivi (aucune coordonnée)
+    @Query("UPDATE entrainements SET distanceParcourueKm = :distanceKm, dureeReelleSecondes = :dureeSecondes WHERE id = :id")
+    suspend fun enregistrerSuivi(id: Int, distanceKm: Float, dureeSecondes: Int)
+
     @Transaction
     @Query("SELECT * FROM entrainements WHERE id = :id")
     suspend fun getEntrainementAvecExercices(id: Int) : EntrainementAvecExercices?

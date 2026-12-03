@@ -14,7 +14,7 @@ import com.example.tp1.database.entity.ExerciceSeanceEntity
 
 @Database(
     entities = [EntrainementEntity::class, ExerciceSeanceEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class EntrainementDatabase : RoomDatabase() {
@@ -32,7 +32,7 @@ abstract class EntrainementDatabase : RoomDatabase() {
                     context.applicationContext,
                     EntrainementDatabase::class.java,
                     "entrainements_database.db"
-                ).addMigrations(MIGRATION_2_3)
+                ).addMigrations(MIGRATION_2_3, MIGRATION_3_4)
                     .addCallback(DonneesInitiales)
                     .build().also { INSTANCE = it }
             }
@@ -48,5 +48,14 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("ALTER TABLE $table ADD COLUMN rappelIsEnovyer INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE $table ADD COLUMN distance REAL NOT NULL DEFAULT 0.0")
         db.execSQL("ALTER TABLE $table ADD COLUMN duree INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+// Ajoute les résultats du suivi GPS à la séance. Colonnes nullables : absentes tant qu'aucun suivi n'a été fait.
+// Les données existantes sont conservées.
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE entrainements ADD COLUMN distanceParcourueKm REAL")
+        db.execSQL("ALTER TABLE entrainements ADD COLUMN dureeReelleSecondes INTEGER")
     }
 }

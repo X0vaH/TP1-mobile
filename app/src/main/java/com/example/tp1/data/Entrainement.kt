@@ -10,5 +10,8 @@ data class Entrainement(
     val notes: String,
     val estComplete: Boolean =false,
     val estFavori: Boolean = false,
+    // Résultats du suivi GPS : absents (null) tant qu'aucun suivi n'a été effectué
+    val distanceParcourueKm: Float? = null,
+    val dureeReelleSecondes: Int? = null,
     val exercices: List<ExerciceSeance> = emptyList()
 )

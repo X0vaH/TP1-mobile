@@ -152,4 +152,31 @@
     <string name="suggestion_message">Pourquoi pas « %1$s » (%2$s) ?</string>
     <string name="voir_la_fiche">Voir la fiche</string>
     <string name="aucune_seance_a_suggerer">Aucune séance à suggérer</string>
+
+    <!-- Suivi GPS d'une séance extérieure -->
+    <string name="suivi_titre">Suivi GPS</string>
+    <string name="suivi_demarrer">Démarrer le suivi</string>
+    <string name="suivi_arreter">Arrêter le suivi</string>
+    <string name="arreter">Arrêter</string>
+    <string name="continuer">Continuer</string>
+    <string name="parametres">Paramètres</string>
+    <string name="suivi_duree_valeur">Durée : %1$s</string>
+    <string name="suivi_distance_valeur">Distance : %1$s</string>
+    <string name="suivi_autre_actif">Un suivi est déjà en cours pour une autre séance.</string>
+    <string name="suivi_dernier_resultat_label">Dernier suivi</string>
+    <string name="suivi_dernier_resultat">%1$s en %2$s</string>
+    <string name="suivi_explication_titre">Position précise requise</string>
+    <string name="suivi_explication_message">Pour mesurer la distance parcourue pendant votre séance, l\'application a besoin de votre position précise, seulement pendant le suivi. Aucune coordonnée n\'est enregistrée : seules la distance et la durée sont conservées. Les notifications permettent d\'afficher la progression du suivi.</string>
+    <string name="suivi_precision_titre">Précision insuffisante</string>
+    <string name="suivi_precision_message">Le suivi exige la position précise, mais seule la position approximative a été accordée. Réessayez et choisissez « Précise ».</string>
+    <string name="suivi_refuse_titre">Localisation refusée</string>
+    <string name="suivi_refuse_message">Sans accès à votre position, le suivi ne peut pas démarrer. Vous pouvez l\'autoriser dans les paramètres de l\'application.</string>
+    <string name="suivi_termine_titre">Suivi terminé</string>
+    <string name="suivi_termine_message">Voulez-vous marquer cette séance comme complétée ?</string>
+    <string name="canal_suivi_nom">Suivi</string>
+    <string name="canal_suivi_description">Notification persistante pendant le suivi GPS d\'une séance</string>
+    <string name="notification_suivi_titre">Suivi de la séance</string>
+    <string name="notification_suivi_texte">Durée : %1$s • Distance : %2$s</string>
+    <string name="unite_distance_km">%1$s km</string>
+    <string name="unite_distance_mi">%1$s mi</string>
 </resources>

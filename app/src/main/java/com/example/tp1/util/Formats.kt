@@ -5,6 +5,7 @@ import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
+import com.example.tp1.R
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -53,3 +54,12 @@ fun distanceSelonRegion(kilometres: Float, locale: Locale): Double =
     if (utiliseMilles(locale)) kilometres * KM_EN_MILLES else kilometres.toDouble()
 
 private const val KM_EN_MILLES = 0.621371
+
+/** Distance en kilomètres affichée avec son unité (km ou mi) selon la région (ex. : 5,2 km / 3.23 mi). */
+fun formaterDistance(kilometres: Float, locale: Locale, context: Context): String {
+    val valeur = formaterNombre(distanceSelonRegion(kilometres, locale), locale)
+    return context.getString(
+        if (utiliseMilles(locale)) R.string.unite_distance_mi else R.string.unite_distance_km,
+        valeur
+    )
+}

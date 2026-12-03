@@ -14,5 +14,7 @@ data class EntrainementEntity(
     val intensite: Int,
     val notes: String,
     val estComplete: Boolean =false,
-    val estFavori: Boolean = false
+    val estFavori: Boolean = false,
+    val distanceParcourueKm: Float? = null,
+    val dureeReelleSecondes: Int? = null
 )

@@ -141,4 +141,31 @@
     <string name="suggestion_message">How about \"%1$s\" (%2$s)?</string>
     <string name="voir_la_fiche">View details</string>
     <string name="aucune_seance_a_suggerer">No workout to suggest</string>
+
+    <!-- GPS tracking of an outdoor workout -->
+    <string name="suivi_titre">GPS tracking</string>
+    <string name="suivi_demarrer">Start tracking</string>
+    <string name="suivi_arreter">Stop tracking</string>
+    <string name="arreter">Stop</string>
+    <string name="continuer">Continue</string>
+    <string name="parametres">Settings</string>
+    <string name="suivi_duree_valeur">Duration: %1$s</string>
+    <string name="suivi_distance_valeur">Distance: %1$s</string>
+    <string name="suivi_autre_actif">Tracking is already in progress for another workout.</string>
+    <string name="suivi_dernier_resultat_label">Last tracking</string>
+    <string name="suivi_dernier_resultat">%1$s in %2$s</string>
+    <string name="suivi_explication_titre">Precise location required</string>
+    <string name="suivi_explication_message">To measure the distance covered during your workout, the app needs your precise location, only while tracking. No coordinates are saved: only the distance and the duration are kept. Notifications let the app show the tracking progress.</string>
+    <string name="suivi_precision_titre">Not precise enough</string>
+    <string name="suivi_precision_message">Tracking requires your precise location, but only approximate location was granted. Try again and choose \"Precise\".</string>
+    <string name="suivi_refuse_titre">Location denied</string>
+    <string name="suivi_refuse_message">Without access to your location, tracking cannot start. You can allow it in the app settings.</string>
+    <string name="suivi_termine_titre">Tracking finished</string>
+    <string name="suivi_termine_message">Do you want to mark this workout as completed?</string>
+    <string name="canal_suivi_nom">Tracking</string>
+    <string name="canal_suivi_description">Ongoing notification during the GPS tracking of a workout</string>
+    <string name="notification_suivi_titre">Workout tracking</string>
+    <string name="notification_suivi_texte">Duration: %1$s • Distance: %2$s</string>
+    <string name="unite_distance_km">%1$s km</string>
+    <string name="unite_distance_mi">%1$s mi</string>
 </resources>

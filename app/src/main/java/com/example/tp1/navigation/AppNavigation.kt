@@ -53,7 +53,9 @@ fun AppNavigation(
         composable<DetailRoute> { backStackEntry ->
             val route: DetailRoute = backStackEntry.toRoute()
             val detailViewModel: EntrainementDetailViewModel =
-                viewModel { EntrainementDetailViewModel(repository, route.id) }
+                viewModel {
+                    EntrainementDetailViewModel(repository, app.suiviRepository, app.controleurSuivi, route.id)
+                }
             EntrainementDetailScreen(
                 onModifierClick = { navController.navigate(ModifierRoute(route.id)) },
                 viewModel = detailViewModel,
