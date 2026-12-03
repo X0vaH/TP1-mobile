@@ -41,7 +41,7 @@ abstract class EntrainementDatabase : RoomDatabase() {
 }
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        val table = "exercice_seance" // must match your @Entity tableName
+        val table = "exercices_seance" // doit correspondre au tableName de ExerciceSeanceEntity
 
         db.execSQL("ALTER TABLE $table ADD COLUMN tempRappelPrevue INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE $table ADD COLUMN rappelIsActif INTEGER NOT NULL DEFAULT 0")
