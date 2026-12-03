@@ -168,4 +168,27 @@
     <string name="notification_suivi_texte">Duration: %1$s • Distance: %2$s</string>
     <string name="unite_distance_km">%1$s km</string>
     <string name="unite_distance_mi">%1$s mi</string>
+    <!-- Workout reminders: form and detail screen -->
+    <string name="formulaire_date_heure_prevue">Planned date and time</string>
+    <string name="formulaire_date_heure_prevue_obligatoire">Planned date and time *</string>
+    <string name="formulaire_date_heure_valeur">%1$s at %2$s</string>
+    <string name="formulaire_date_heure_aucune">No date selected</string>
+    <string name="formulaire_date_heure_aide_obligatoire">Required to receive the reminder</string>
+    <string name="formulaire_date_heure_aide_facultative">Optional</string>
+    <string name="formulaire_date_heure_effacer">Clear the date and time</string>
+    <string name="formulaire_date_heure_choisir">Choose the date and time</string>
+    <string name="formulaire_heure_prevue">Planned time</string>
+    <string name="formulaire_rappel_valider">OK</string>
+    <string name="formulaire_rappel_me_rappeler">Remind me</string>
+    <string name="formulaire_rappel_description">Notification 1 hour before the workout</string>
+    <string name="formulaire_rappel_notifications_bloquees">Notifications are turned off: this reminder is saved, but it will not appear.</string>
+    <string name="formulaire_rappel_permission_titre">Allow notifications</string>
+    <string name="formulaire_rappel_permission_message">Reminders alert you 1 hour before your workout. To show them, the app needs permission to send notifications. If you decline, the reminder will be saved, but it will not appear.</string>
+    <string name="erreur_rappel_date_requise">Choose a date and time to receive the reminder.</string>
+    <string name="erreur_rappel_date_passee">The planned date and time must be in the future.</string>
+    <string name="fiche_date_heure_prevue">Planned for</string>
+    <string name="fiche_rappel">Reminder</string>
+    <string name="fiche_rappel_actif">On (1 hour before the workout)</string>
+    <string name="fiche_rappel_inactif">Off</string>
+    <string name="fiche_rappel_envoye">Sent</string>
 </resources>

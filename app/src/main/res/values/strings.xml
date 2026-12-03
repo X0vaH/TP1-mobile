@@ -179,4 +179,27 @@
     <string name="notification_suivi_texte">Durée : %1$s • Distance : %2$s</string>
     <string name="unite_distance_km">%1$s km</string>
     <string name="unite_distance_mi">%1$s mi</string>
+    <!-- Rappels d'entraînement : formulaire et fiche -->
+    <string name="formulaire_date_heure_prevue">Date et heure prévues</string>
+    <string name="formulaire_date_heure_prevue_obligatoire">Date et heure prévues *</string>
+    <string name="formulaire_date_heure_valeur">%1$s à %2$s</string>
+    <string name="formulaire_date_heure_aucune">Aucune date choisie</string>
+    <string name="formulaire_date_heure_aide_obligatoire">Obligatoire pour recevoir le rappel</string>
+    <string name="formulaire_date_heure_aide_facultative">Facultative</string>
+    <string name="formulaire_date_heure_effacer">Effacer la date et l\'heure</string>
+    <string name="formulaire_date_heure_choisir">Choisir la date et l\'heure</string>
+    <string name="formulaire_heure_prevue">Heure prévue</string>
+    <string name="formulaire_rappel_valider">OK</string>
+    <string name="formulaire_rappel_me_rappeler">Me rappeler</string>
+    <string name="formulaire_rappel_description">Notification 1 h avant la séance</string>
+    <string name="formulaire_rappel_notifications_bloquees">Les notifications sont désactivées : ce rappel est enregistré, mais il ne s\'affichera pas.</string>
+    <string name="formulaire_rappel_permission_titre">Autoriser les notifications</string>
+    <string name="formulaire_rappel_permission_message">Les rappels vous avertissent 1 h avant votre séance. Pour les afficher, l\'application a besoin de la permission d\'envoyer des notifications. Si vous refusez, le rappel sera enregistré, mais il ne s\'affichera pas.</string>
+    <string name="erreur_rappel_date_requise">Choisissez une date et une heure pour recevoir le rappel.</string>
+    <string name="erreur_rappel_date_passee">La date et l\'heure prévues doivent être dans le futur.</string>
+    <string name="fiche_date_heure_prevue">Prévue le</string>
+    <string name="fiche_rappel">Rappel</string>
+    <string name="fiche_rappel_actif">Actif (1 h avant la séance)</string>
+    <string name="fiche_rappel_inactif">Inactif</string>
+    <string name="fiche_rappel_envoye">Envoyé</string>
 </resources>

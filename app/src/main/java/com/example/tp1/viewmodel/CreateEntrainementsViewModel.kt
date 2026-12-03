@@ -1,5 +1,6 @@
 package com.example.tp1.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tp1.BuildConfig
@@ -22,7 +23,9 @@ import java.util.Locale
 
 class CreateEntrainementsViewModel(
     private val repository: IEntrainementRepository,
-    private val entrainementId: Int? = null
+    private val entrainementId: Int? = null,
+    // Horloge injectable (tests) : sert à vérifier que la date prévue est dans le futur
+    private val maintenant: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreateEntrainementsUiState(isLoading = entrainementId != null, estModification = entrainementId != null))
@@ -47,6 +50,9 @@ class CreateEntrainementsViewModel(
                         intensite = seance.intensite,
                         notes = seance.notes,
                         exercices = seance.exercices.map { it.toForm() },
+                        dateHeurePrevue = seance.dateHeurePrevue,
+                        rappelActif = seance.rappelActif,
+                        erreurDateHeure = validerRappel(seance.rappelActif, seance.dateHeurePrevue, maintenant()),
                         estModification = true
                     )
                 } catch (e: CancellationException) {
@@ -108,6 +114,33 @@ class CreateEntrainementsViewModel(
                 notes = notes,
                 erreurNotes = null
             )
+        }
+    }
+
+    /** Nouvelle date/heure prévue (epoch ms) ou null pour l'effacer. La validation est refaite immédiatement. */
+    fun modifierDateHeurePrevue(dateHeure: Long?) {
+        _uiState.update {
+            it.copy(
+                dateHeurePrevue = dateHeure,
+                erreurDateHeure = validerRappel(it.rappelActif, dateHeure, maintenant())
+            )
+        }
+    }
+
+    /** Active ou désactive « Me rappeler ». Actif : la date devient obligatoire et doit être dans le futur. */
+    fun modifierRappelActif(actif: Boolean) {
+        _uiState.update {
+            it.copy(
+                rappelActif = actif,
+                erreurDateHeure = validerRappel(actif, it.dateHeurePrevue, maintenant())
+            )
+        }
+    }
+
+    /** Refait la validation du rappel : le temps passe, une date future peut devenir passée sans action de l'utilisateur. */
+    fun revaliderRappel() {
+        _uiState.update {
+            it.copy(erreurDateHeure = validerRappel(it.rappelActif, it.dateHeurePrevue, maintenant()))
         }
     }
 
@@ -251,6 +284,13 @@ class CreateEntrainementsViewModel(
             formulaireValide = false
         }
 
+        // Revérifiée au moment d'enregistrer, car le temps a pu passer depuis le choix de la date
+        val erreurDateHeure = validerRappel(state.rappelActif, state.dateHeurePrevue, maintenant())
+        if (erreurDateHeure != null) {
+            _uiState.update { it.copy(erreurDateHeure = erreurDateHeure) }
+            formulaireValide = false
+        }
+
         if (!formulaireValide) return
 
         viewModelScope.launch {
@@ -265,7 +305,10 @@ class CreateEntrainementsViewModel(
                     exterieur = state.exterieur,
                     intensite = state.intensite,
                     notes = state.notes,
-                    exercices = exercices.map { it.toModel() }
+                    exercices = exercices.map { it.toModel() },
+                    // Le repository remet lui-même rappelEnvoye à false si la date change ou si le rappel est réactivé
+                    dateHeurePrevue = state.dateHeurePrevue,
+                    rappelActif = state.rappelActif
                 )
                 if (entrainementId == null) {
                     repository.ajouter(seance)
@@ -315,10 +358,22 @@ private fun ExerciceDTO.toForm(): ExerciceFormUiState {
 
 private fun ExerciceFormUiState.valider(): ExerciceFormUiState {
     return copy(
-        erreurSeries = if ((series.toIntOrNull() ?: 0) < 1) R.string.erreur_series else null,
-        erreurRepetitions = if ((repetitions.toIntOrNull() ?: 0) < 1) R.string.erreur_repetitions else null,
-        erreurCharge = if ((charge.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() } ?: -1.0) < 0.0) R.string.erreur_charge else null
+        erreurSeries = if (!seriesValides) R.string.erreur_series else null,
+        erreurRepetitions = if (!repetitionsValides) R.string.erreur_repetitions else null,
+        erreurCharge = if (!chargeValide) R.string.erreur_charge else null
     )
+}
+
+/**
+ * Règle du rappel (fonction pure) : si le rappel est actif, la date/heure est obligatoire et doit être dans le futur.
+ * Sans rappel, la date est facultative et peut être passée. Retourne le message d'erreur ou null.
+ */
+@StringRes
+fun validerRappel(rappelActif: Boolean, dateHeurePrevue: Long?, maintenant: Long): Int? = when {
+    !rappelActif -> null
+    dateHeurePrevue == null -> R.string.erreur_rappel_date_requise
+    dateHeurePrevue <= maintenant -> R.string.erreur_rappel_date_passee
+    else -> null
 }
 
 private fun ExerciceFormUiState.toModel(): ExerciceSeance {

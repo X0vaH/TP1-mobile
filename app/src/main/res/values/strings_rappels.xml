@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rappels de séance : canal, notification et validation -->
+    <string name="canal_rappels_nom">Rappels</string>
+    <string name="canal_rappels_description">Rappels des séances d\'entraînement prévues dans l\'heure</string>
+    <string name="notification_rappel_titre">Rappel : %1$s</string>
+    <string name="notification_rappel_texte">%1$s · %2$s · %3$s</string>
+    <string name="notification_rappel_texte_long">Activité : %1$s\nLieu : %2$s\nPrévue le %3$s à %4$s</string>
+</resources>

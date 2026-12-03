@@ -14,6 +14,8 @@ import com.example.tp1.sensor.AccelerometreDetecteurSecousse
 import com.example.tp1.sensor.IDetecteurSecousse
 import com.example.tp1.service.IControleurSuivi
 import com.example.tp1.service.ServiceControleurSuivi
+import com.example.tp1.util.NotificationHelper
+import com.example.tp1.worker.RappelSeanceWorker
 
 class EntrainementApplication : Application() {
     val database by lazy { EntrainementDatabase.getInstance(this) }
@@ -32,4 +34,13 @@ class EntrainementApplication : Application() {
     val suiviRepository: ISuiviRepository by lazy { SuiviRepository() }
     val sourcePosition: ISourcePosition by lazy { FusedSourcePosition(this) }
     val controleurSuivi: IControleurSuivi by lazy { ServiceControleurSuivi(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Rappels de séance : le canal doit exister avant la première notification,
+        // puis la vérification périodique (toutes les heures) est planifiée une seule fois (KEEP).
+        // La permission POST_NOTIFICATIONS n'est pas demandée ici (elle l'est depuis l'interface).
+        NotificationHelper(this).creerCanalRappels()
+        RappelSeanceWorker.planifier(this)
+    }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Workout reminders: channel, notification and validation -->
+    <string name="canal_rappels_nom">Reminders</string>
+    <string name="canal_rappels_description">Reminders for workouts scheduled within the hour</string>
+    <string name="notification_rappel_titre">Reminder: %1$s</string>
+    <string name="notification_rappel_texte">%1$s · %2$s · %3$s</string>
+    <string name="notification_rappel_texte_long">Activity: %1$s\nLocation: %2$s\nScheduled on %3$s at %4$s</string>
+</resources>

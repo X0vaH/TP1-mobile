@@ -40,6 +40,18 @@ interface EntrainementDAO {
     @Query("UPDATE entrainements SET distanceParcourueKm = :distanceKm, dureeReelleSecondes = :dureeSecondes WHERE id = :id")
     suspend fun enregistrerSuivi(id: Int, distanceKm: Float, dureeSecondes: Int)
 
+    // Séances dont le rappel doit être envoyé : rappel actif, non complétées, pas encore notifiées,
+    // et prévues dans l'intervalle ]maintenant, limite]
+    @Query(
+        "SELECT * FROM entrainements WHERE rappelActif = 1 AND estComplete = 0 AND rappelEnvoye = 0 " +
+            "AND dateHeurePrevue IS NOT NULL AND dateHeurePrevue > :maintenant AND dateHeurePrevue <= :limite " +
+            "ORDER BY dateHeurePrevue ASC"
+    )
+    suspend fun obtenirSeancesARappeler(maintenant: Long, limite: Long) : List<EntrainementEntity>
+
+    @Query("UPDATE entrainements SET rappelEnvoye = 1 WHERE id = :id")
+    suspend fun marquerRappelEnvoye(id: Int)
+
     @Transaction
     @Query("SELECT * FROM entrainements WHERE id = :id")
     suspend fun getEntrainementAvecExercices(id: Int) : EntrainementAvecExercices?

@@ -14,7 +14,7 @@ import com.example.tp1.database.entity.ExerciceSeanceEntity
 
 @Database(
     entities = [EntrainementEntity::class, ExerciceSeanceEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class EntrainementDatabase : RoomDatabase() {
@@ -32,7 +32,7 @@ abstract class EntrainementDatabase : RoomDatabase() {
                     context.applicationContext,
                     EntrainementDatabase::class.java,
                     "entrainements_database.db"
-                ).addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+                ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .addCallback(DonneesInitiales)
                     .build().also { INSTANCE = it }
             }
@@ -57,5 +57,16 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE entrainements ADD COLUMN distanceParcourueKm REAL")
         db.execSQL("ALTER TABLE entrainements ADD COLUMN dureeReelleSecondes INTEGER")
+    }
+}
+
+// Ajoute le rappel de séance à la table entrainements : date/heure prévue (nullable),
+// rappel actif et rappel envoyé (faux par défaut). Les données existantes sont conservées.
+// NB : les colonnes de rappel ajoutées par erreur à exercices_seance (2 → 3) sont laissées telles quelles.
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE entrainements ADD COLUMN dateHeurePrevue INTEGER")
+        db.execSQL("ALTER TABLE entrainements ADD COLUMN rappelActif INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE entrainements ADD COLUMN rappelEnvoye INTEGER NOT NULL DEFAULT 0")
     }
 }
