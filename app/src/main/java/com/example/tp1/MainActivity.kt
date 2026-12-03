@@ -88,18 +88,18 @@ class MainActivity : AppCompatActivity() {
                 title = getString(R.string.lancement_verification_bio_titre),
                 subtitle = getString(R.string.lancement_authentification_subtitle),
                 onSuccess = {
-                    Log.d("BIOMETRIC", getString(R.string.success_auth_log_msg))
+                    Log.d("BIOMETRIC", "Authentification réussie")
                     LockManager.debloquer()
                 },
                 onFailed = {
-                    Log.d("BIOMETRIC", getString(R.string.fail_auth_log_msg))
+                    Log.d("BIOMETRIC", "Tentative refusée")
                 },
                 onError = { code, msg ->
-                    Log.e("BIOMETRIC", getString(R.string.error_auth_log_msg, code, msg))
+                    Log.e("BIOMETRIC", "Erreur [$code] : $msg")
                 }
             )
         } else {
-            Log.w("BIOMETRIC", getString(R.string.auth_not_activated_log_msg))
+            Log.w("BIOMETRIC", "Authentification indisponible : verrouillage désactivé")
             lifecycleScope.launch { settingsRepository.setLockEnabled(false) }
             LockManager.debloquer()
         }
@@ -115,6 +115,11 @@ class MainActivity : AppCompatActivity() {
         val uri = intent.data ?: return
         if (uri.scheme != LIEN_PROFOND_SCHEMA || uri.host != LIEN_PROFOND_HOTE) return
         val id = uri.lastPathSegment?.toIntOrNull() ?: return
-        navController?.navigate(DetailRoute(id))
+        // Application verrouillée (ou pas encore affichée) : le graphe de navigation n'est pas encore en place
+        // et navigate() planterait. L'intent est déjà enregistré par setIntent : le NavHost ouvrira la fiche
+        // à son premier affichage, une fois l'utilisateur authentifié.
+        val controleur = navController ?: return
+        if (controleur.currentBackStackEntry == null) return
+        controleur.navigate(DetailRoute(id))
     }
 }

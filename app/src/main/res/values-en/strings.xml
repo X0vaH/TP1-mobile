@@ -198,10 +198,11 @@
     <string name="deverrouiller_avec_biometrie_label">Unlock with biometrics</string>
     <string name="lancement_verification_bio_titre">Biometric Verification</string>
     <string name="lancement_authentification_subtitle">Training app authentication</string>
-    <string name="success_auth_log_msg">Success from the manager!</string>
-    <string name="fail_auth_log_msg">One-time failure</string>
-    <string name="error_auth_log_msg">Error [%1$d]: %2$s</string>
-    <string name="auth_not_activated_log_msg">Biometrics not configured.</string>
-    <string name="verroullage_active_description_auth_toggle">Lock enabled</string>
-    <string name="verroullage_desactive_description_auth_toggle">Lock disabled</string>
+    <string name="verrouillage_active_description_auth_toggle">Lock enabled</string>
+    <string name="verrouillage_desactive_description_auth_toggle">Lock disabled</string>
+    <string name="verrouillage_indisponible_description">Lock unavailable</string>
+    <string name="verrouillage_indisponible_titre">Lock unavailable</string>
+    <string name="verrouillage_indisponible_message">To lock the app, the device must be protected by a fingerprint, face, PIN, pattern or password. Set one up in the device settings, then come back here.</string>
+    <string name="verrouillage_non_active">Lock not enabled: authentication failed or was cancelled.</string>
+    <string name="biometrie_indisponible">Authentication is not available on this device.</string>
 </resources>
