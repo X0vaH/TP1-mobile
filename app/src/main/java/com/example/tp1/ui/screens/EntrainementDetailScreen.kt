@@ -1,5 +1,13 @@
 package com.example.tp1.ui.screens
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,12 +37,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.content.ContextCompat
 import com.example.tp1.R
 import com.example.tp1.data.Entrainement
 import com.example.tp1.data.TypeActivite
@@ -44,8 +54,11 @@ import com.example.tp1.ui.preview.entrainementsApercu
 import com.example.tp1.ui.theme.TrainingApp
 import com.example.tp1.ui.components.ConfirmationSuppressionDialog
 import com.example.tp1.ui.components.DetailChamp
+import com.example.tp1.ui.components.DialoguesSuiviGps
+import com.example.tp1.ui.components.SuiviGpsSection
 import com.example.tp1.viewmodel.EntrainementDetailUiState
 import com.example.tp1.viewmodel.EntrainementDetailViewModel
+import com.example.tp1.viewmodel.SuiviUiState
 
 @Composable
 fun EntrainementDetailScreen(
@@ -54,6 +67,27 @@ fun EntrainementDetailScreen(
     onModifierClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // Les deux permissions de localisation sont demandées ensemble : c'est ce qui permet au système
+    // d'offrir le choix précis / approximatif. POST_NOTIFICATIONS (Android 13+) est demandée en même temps,
+    // sans empêcher le suivi si elle est refusée.
+    val launcherPermissions = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { resultats ->
+        viewModel.onResultatPermissionsLocalisation(
+            precise = resultats[Manifest.permission.ACCESS_FINE_LOCATION] == true,
+            approximative = resultats[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        )
+    }
+    val demanderPermissions = {
+        val permissions = buildList {
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
+            add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        launcherPermissions.launch(permissions.toTypedArray())
+    }
 
     EntrainementDetailContent(
         uiState = uiState,
@@ -61,6 +95,31 @@ fun EntrainementDetailScreen(
         onModifierClick = onModifierClick,
         onCompleteChange = viewModel::basculerComplete,
         onReessayerConsignes = viewModel::reessayerConsignes,
+        // On vérifie la permission avant d'utiliser le launcher : une permission peut aussi avoir été retirée
+        onDemarrerSuiviClick = {
+            val precisionAccordee = ContextCompat.checkSelfPermission(
+                context, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            viewModel.onDemarrerSuivi(precisionAccordee)
+        },
+        onArreterSuiviClick = viewModel::arreterSuivi,
+        onContinuerExplication = {
+            viewModel.fermerDialogueSuivi()
+            demanderPermissions()
+        },
+        onReessayerPermissions = {
+            viewModel.fermerDialogueSuivi()
+            demanderPermissions()
+        },
+        // Refus : on guide l'utilisateur vers les paramètres de l'application
+        onOuvrirParametres = {
+            viewModel.fermerDialogueSuivi()
+            context.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+            )
+        },
+        onFermerDialogueSuivi = viewModel::fermerDialogueSuivi,
+        onRepondreCompletion = viewModel::repondreCompletion,
         onSupprimerClick = viewModel::afficherDialogueSuppression,
         onAnnulerSuppression = viewModel::masquerDialogueSuppression,
         onConfirmerSuppression = {
@@ -80,7 +139,14 @@ fun EntrainementDetailContent(
     onAnnulerSuppression: () -> Unit,
     onConfirmerSuppression: () -> Unit,
     onReessayerConsignes: () -> Unit = {},
-    onModifierClick: () -> Unit = {}
+    onModifierClick: () -> Unit = {},
+    onDemarrerSuiviClick: () -> Unit = {},
+    onArreterSuiviClick: () -> Unit = {},
+    onContinuerExplication: () -> Unit = {},
+    onReessayerPermissions: () -> Unit = {},
+    onOuvrirParametres: () -> Unit = {},
+    onFermerDialogueSuivi: () -> Unit = {},
+    onRepondreCompletion: (Boolean) -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -118,9 +184,27 @@ fun EntrainementDetailContent(
             uiState.entrainement == null -> CentreEcran(padding) {
                 Text(stringResource(R.string.entrainement_introuvable))
             }
-            else -> DetailCorps(uiState.entrainement, uiState.consignes, padding, onCompleteChange, onReessayerConsignes)
+            else -> DetailCorps(
+                entrainement = uiState.entrainement,
+                consignes = uiState.consignes,
+                suivi = uiState.suivi,
+                padding = padding,
+                onCompleteChange = onCompleteChange,
+                onReessayerConsignes = onReessayerConsignes,
+                onDemarrerSuiviClick = onDemarrerSuiviClick,
+                onArreterSuiviClick = onArreterSuiviClick
+            )
         }
     }
+
+    DialoguesSuiviGps(
+        suivi = uiState.suivi,
+        onContinuerExplication = onContinuerExplication,
+        onReessayer = onReessayerPermissions,
+        onOuvrirParametres = onOuvrirParametres,
+        onFermerDialogue = onFermerDialogueSuivi,
+        onRepondreCompletion = onRepondreCompletion
+    )
 
     if (uiState.afficherDialogueSuppression) {
         uiState.entrainement?.let { entrainement ->
@@ -145,9 +229,12 @@ private fun CentreEcran(padding: PaddingValues, content: @Composable () -> Unit)
 private fun DetailCorps(
     entrainement: Entrainement,
     consignes: ConsignesUiState,
+    suivi: SuiviUiState,
     padding: PaddingValues,
     onCompleteChange: () -> Unit,
-    onReessayerConsignes: () -> Unit
+    onReessayerConsignes: () -> Unit,
+    onDemarrerSuiviClick: () -> Unit,
+    onArreterSuiviClick: () -> Unit
 ) {
     val typeLieu = stringResource(
         if (entrainement.exterieur) R.string.lieu_exterieur else R.string.lieu_interieur
@@ -180,6 +267,12 @@ private fun DetailCorps(
         DetailChamp(
             label = stringResource(R.string.label_notes),
             valeur = entrainement.notes
+        )
+        SuiviGpsSection(
+            entrainement = entrainement,
+            suivi = suivi,
+            onDemarrerClick = onDemarrerSuiviClick,
+            onArreterClick = onArreterSuiviClick
         )
         if (entrainement.activite == TypeActivite.MUSCULATION) {
             ExercicesDetailSection(

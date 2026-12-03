@@ -15,6 +15,7 @@ interface IEntrainementRepository {
     suspend fun basculerComplete(id: Int)
     suspend fun basculerFavori(id: Int)
     suspend fun supprimer(id: Int)
+    suspend fun enregistrerSuivi(id: Int, distanceKm: Float, dureeSecondes: Int)
 
     suspend fun rechercherExercicesDepuisApi(motCle: String, apiKey: String): Result<List<ExerciceDTO>>
     suspend fun obtenirConsignesExercice(idExterne: String, apiKey: String): Result<ExerciceDTO>

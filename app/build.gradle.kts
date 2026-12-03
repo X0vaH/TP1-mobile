@@ -62,6 +62,7 @@ android {
 
 dependencies {
     implementation(libs.retrofit)
+    implementation(libs.play.services.location)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

@@ -97,6 +97,10 @@ class RoomEntrainementRepository(
         entrainementDao.modifierEntrainement(entrainement.toEntity())
     }
 
+    override suspend fun enregistrerSuivi(id: Int, distanceKm: Float, dureeSecondes: Int) {
+        entrainementDao.enregistrerSuivi(id, distanceKm, dureeSecondes)
+    }
+
     override suspend fun basculerFavori(id: Int) {
         var entrainement = entrainementDao.trouverParId(id)?.toModel()
             ?: throw ExceptionLocalisee(R.string.erreur_seance_inexistante)

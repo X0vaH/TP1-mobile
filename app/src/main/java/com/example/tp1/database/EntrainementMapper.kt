@@ -16,7 +16,9 @@ fun EntrainementEntity.toModel() : Entrainement {
         intensite = this.intensite,
         notes = this.notes,
         estComplete = this.estComplete,
-        estFavori = this.estFavori
+        estFavori = this.estFavori,
+        distanceParcourueKm = this.distanceParcourueKm,
+        dureeReelleSecondes = this.dureeReelleSecondes
     )
 }
 
@@ -30,7 +32,9 @@ fun Entrainement.toEntity() : EntrainementEntity {
         intensite = this.intensite,
         notes = this.notes,
         estComplete = this.estComplete,
-        estFavori = this.estFavori
+        estFavori = this.estFavori,
+        distanceParcourueKm = this.distanceParcourueKm,
+        dureeReelleSecondes = this.dureeReelleSecondes
     )
 }
 
