@@ -9,14 +9,17 @@ class BiometricAuthManager(private val activity: FragmentActivity) {
 
     private val biometricManager = BiometricManager.from(activity)
 
+    private val authenticators =
+        BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                BiometricManager.Authenticators.DEVICE_CREDENTIAL
+
     /**
      * Vérifie si l'appareil supporte et a configuré la biométrie forte.
      */
     fun canAuthenticate(): Boolean {
-        return biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
+        return biometricManager.canAuthenticate(authenticators) ==
                 BiometricManager.BIOMETRIC_SUCCESS
     }
-
     /**
      * Lance l'authentification biométrique avec des callbacks pour chaque cas.
      */
@@ -58,7 +61,7 @@ class BiometricAuthManager(private val activity: FragmentActivity) {
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
             .setSubtitle(subtitle)
-            .setNegativeButtonText(negativeButtonText)
+            .setAllowedAuthenticators(authenticators)
             .build()
 
         prompt.authenticate(info)

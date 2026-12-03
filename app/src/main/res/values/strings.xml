@@ -202,4 +202,17 @@
     <string name="fiche_rappel_actif">Actif (1 h avant la séance)</string>
     <string name="fiche_rappel_inactif">Inactif</string>
     <string name="fiche_rappel_envoye">Envoyé</string>
+
+    <!-- LockScreen -->
+    <string name="application_verrouille_label">Application Verrouillée</string>
+    <string name="attente_authentification_label">Veuillez vous authentifier pour continuer.</string>
+    <string name="deverrouiller_avec_biometrie_label">Déverrouiller avec la biométrie</string>
+    <string name="lancement_verification_bio_titre">Vérification Biométrique</string>
+    <string name="lancement_authentification_subtitle">Authentification de l\'application d\'entrainement</string>
+    <string name="success_auth_log_msg">Succès depuis le manager !</string>
+    <string name="fail_auth_log_msg">Échec ponctuel</string>
+    <string name="error_auth_log_msg">Erreur [%1$d] : %2$s</string>
+    <string name="auth_not_activated_log_msg">Biométrie non configurée.</string>
+    <string name="verroullage_active_description_auth_toggle">Verroullage activé</string>
+    <string name="verroullage_desactive_description_auth_toggle">Verroullage desactivé</string>
 </resources>

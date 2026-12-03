@@ -93,4 +93,5 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.security.crypto)
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
 }

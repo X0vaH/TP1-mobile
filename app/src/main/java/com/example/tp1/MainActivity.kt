@@ -2,16 +2,36 @@ package com.example.tp1
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.tp1.navigation.AppNavigation
 import com.example.tp1.navigation.DetailRoute
 import com.example.tp1.navigation.LIEN_PROFOND_HOTE
 import com.example.tp1.navigation.LIEN_PROFOND_SCHEMA
+import com.example.tp1.repository.SettingsRepository
+import com.example.tp1.ui.screens.LockScreen
 import com.example.tp1.ui.theme.TrainingApp
+import com.example.tp1.util.BiometricAuthManager
+import com.example.tp1.util.LockManager
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 
 // AppCompatActivity : nécessaire pour changer la langue de l'application avec AppCompatDelegate (Android < 13 inclus)
@@ -19,17 +39,69 @@ class MainActivity : AppCompatActivity() {
 
     // Conservé pour traiter un lien profond reçu pendant que l'application est ouverte (onNewIntent)
     private var navController: NavHostController? = null
+    private val biometricAuthManager by lazy { BiometricAuthManager(this) }
+
+    private val settingsRepository by lazy { SettingsRepository(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 1. Enregistrement de l'observateur global du cycle de vie du processus
+        ProcessLifecycleOwner.get().lifecycle.addObserver(LockManager)
         enableEdgeToEdge()
         setContent {
             // Démarrage à froid par un lien profond : le NavHost lit lui-même l'intent de l'activité
             val controleur = rememberNavController()
             navController = controleur
             TrainingApp {
-                AppNavigation(controleur)
+                // 2. On écoute l'état de verrouillage en temps réel
+                val estVerrouille by LockManager.verrouille.collectAsState()
+
+                // null = pas encore lu, puis true/false (le repository, lui, ne renvoie jamais null)
+                val verrouillageActif by settingsRepository.lockEnabled
+                    .collectAsState(initial = null)
+
+                // 3. Dès que l'application se verrouille, on déclenche la biométrie automatiquement
+                LaunchedEffect(estVerrouille, verrouillageActif) {
+                    if (estVerrouille && verrouillageActif == true) {
+                        lancerVerificationBiometrique()
+                    }
+                }
+
+                when {
+                    // Pas encore de réponse du repository : écran vide, rien d'exposé
+                    verrouillageActif == null -> Box(Modifier.fillMaxSize())
+
+                    // Option activée ET app verrouillée : authentification
+                    estVerrouille && verrouillageActif == true -> LockScreen(
+                        onRetryClick = { lancerVerificationBiometrique() }
+                    )
+
+                    // Option désactivée, ou déjà authentifié : accueil
+                    else -> AppNavigation(controleur)
+                }
             }
+        }
+    }
+    private fun lancerVerificationBiometrique() {
+        if (biometricAuthManager.canAuthenticate()) {
+            biometricAuthManager.authenticate(
+                title = getString(R.string.lancement_verification_bio_titre),
+                subtitle = getString(R.string.lancement_authentification_subtitle),
+                onSuccess = {
+                    Log.d("BIOMETRIC", getString(R.string.success_auth_log_msg))
+                    LockManager.debloquer()
+                },
+                onFailed = {
+                    Log.d("BIOMETRIC", getString(R.string.fail_auth_log_msg))
+                },
+                onError = { code, msg ->
+                    Log.e("BIOMETRIC", getString(R.string.error_auth_log_msg, code, msg))
+                }
+            )
+        } else {
+            Log.w("BIOMETRIC", getString(R.string.auth_not_activated_log_msg))
+            lifecycleScope.launch { settingsRepository.setLockEnabled(false) }
+            LockManager.debloquer()
         }
     }
 

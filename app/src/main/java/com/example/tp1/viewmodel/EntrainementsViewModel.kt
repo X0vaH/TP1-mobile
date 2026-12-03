@@ -7,6 +7,7 @@ import com.example.tp1.R
 import com.example.tp1.data.TypeActivite
 import com.example.tp1.network.ExerciceDTO
 import com.example.tp1.repository.IEntrainementRepository
+import com.example.tp1.repository.SettingsRepository
 import com.example.tp1.util.MessageUi
 import com.example.tp1.util.versMessageUi
 import kotlinx.coroutines.CancellationException
