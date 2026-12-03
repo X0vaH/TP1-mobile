@@ -16,34 +16,35 @@ import com.example.tp1.ui.screens.CreateEntrainementScreen
 import com.example.tp1.ui.screens.EntrainementDetailScreen
 import com.example.tp1.ui.screens.EntrainementsScreen
 import com.example.tp1.viewmodel.CreateEntrainementsViewModel
+import com.example.tp1.viewmodel.AccueilViewModel
+import com.example.tp1.viewmodel.EntrainementDetailViewModel
 import com.example.tp1.viewmodel.EntrainementsViewModel
-import com.example.tp1.viewmodel.SuggestionSeanceViewModel
 
 @Composable
 fun AppNavigation(
     navController: NavHostController = rememberNavController()
 ) {
-    // Created ONCE for the whole app. Both ViewModels below read/write this same instance.
+    // Le repository est partagé ; chaque écran possède son propre ViewModel.
     val context = LocalContext.current
     val app = context.applicationContext as EntrainementApplication
     val repository = app.repository
-    val viewModel: EntrainementsViewModel = viewModel { EntrainementsViewModel(repository) }
 
     NavHost(navController = navController, startDestination = AccueilRoute) {
         composable<AccueilRoute> {
-            val suggestionViewModel: SuggestionSeanceViewModel =
-                viewModel { SuggestionSeanceViewModel(repository, app.detecteurSecousse) }
+            val accueilViewModel: AccueilViewModel =
+                viewModel { AccueilViewModel(repository, app.detecteurSecousse) }
             AccueilScreen(
-                viewModel = viewModel,
-                suggestionViewModel = suggestionViewModel,
+                viewModel = accueilViewModel,
                 onSeanceClick = { id -> navController.navigate(DetailRoute(id)) },
                 onListClick = { navController.navigate(ListeRoute) },
                 onCreerClick = { navController.navigate(CreerRoute) }
             )
         }
         composable<ListeRoute> {
+            val listeViewModel: EntrainementsViewModel =
+                viewModel { EntrainementsViewModel(repository) }
             EntrainementsScreen(
-                viewModel = viewModel,
+                viewModel = listeViewModel,
                 onDetailsClick = { id -> navController.navigate(DetailRoute(id)) },
                 onCreateClick = { navController.navigate(CreerRoute) },
                 onBack = { navController.popBackStack() }
@@ -51,10 +52,11 @@ fun AppNavigation(
         }
         composable<DetailRoute> { backStackEntry ->
             val route: DetailRoute = backStackEntry.toRoute()
+            val detailViewModel: EntrainementDetailViewModel =
+                viewModel { EntrainementDetailViewModel(repository, route.id) }
             EntrainementDetailScreen(
-                id = route.id,
                 onModifierClick = { navController.navigate(ModifierRoute(route.id)) },
-                viewModel = viewModel,
+                viewModel = detailViewModel,
                 onBack = { navController.popBackStack() }
             )
         }

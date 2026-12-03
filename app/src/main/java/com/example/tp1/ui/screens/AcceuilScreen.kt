@@ -32,31 +32,27 @@ import com.example.tp1.ui.theme.TrainingApp
 import com.example.tp1.ui.components.ProchaineSeanceCard
 import com.example.tp1.viewmodel.AccueilUiState
 import com.example.tp1.ui.components.SuggestionSeanceDialog
-import com.example.tp1.viewmodel.EntrainementsViewModel
+import com.example.tp1.viewmodel.AccueilViewModel
 import com.example.tp1.viewmodel.SuggestionSeanceUiState
-import com.example.tp1.viewmodel.SuggestionSeanceViewModel
 import kotlin.math.roundToInt
 
 @Composable
 fun AccueilScreen(
-    viewModel: EntrainementsViewModel,
-    suggestionViewModel: SuggestionSeanceViewModel,
+    viewModel: AccueilViewModel,
     onSeanceClick: (Int) -> Unit,
     onListClick: () -> Unit,
     onCreerClick: () -> Unit
 ) {
-    val uiState by viewModel.accueilUiState.collectAsStateWithLifecycle()
     // Collecté avec le cycle de vie : l'écoute du capteur s'arrête dès que le tableau de bord n'est plus visible.
-    val suggestionState by suggestionViewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     AccueilContent(
         uiState = uiState,
-        suggestionState = suggestionState,
         onSeanceClick = onSeanceClick,
         onListClick = onListClick,
         onCreerClick = onCreerClick,
-        onSurprenezMoiClick = suggestionViewModel::suggerer,
-        onFermerSuggestion = suggestionViewModel::fermerSuggestion
+        onSurprenezMoiClick = viewModel::suggerer,
+        onFermerSuggestion = viewModel::fermerSuggestion
     )
 }
 
@@ -64,16 +60,15 @@ fun AccueilScreen(
 @Composable
 fun AccueilContent(
     uiState: AccueilUiState,
-    suggestionState: SuggestionSeanceUiState,
     onSeanceClick: (Int) -> Unit,
     onListClick: () -> Unit,
     onCreerClick: () -> Unit,
     onSurprenezMoiClick: () -> Unit,
     onFermerSuggestion: () -> Unit
 ) {
-    if (suggestionState.dialogueVisible) {
+    if (uiState.suggestion.dialogueVisible) {
         SuggestionSeanceDialog(
-            suggestion = suggestionState.suggestion,
+            suggestion = uiState.suggestion.suggestion,
             onVoirFiche = { id ->
                 onFermerSuggestion()
                 onSeanceClick(id)
@@ -171,7 +166,6 @@ fun AccueilPreview() {
                 prochaineSeance = entrainementsApercu.first(),
                 isLoading = false
             ),
-            suggestionState = SuggestionSeanceUiState(),
             onSeanceClick = {},
             onListClick = {},
             onCreerClick = {},
@@ -190,9 +184,9 @@ fun AccueilToutCompletePreview() {
                 totalSeances = 3,
                 seancesCompletees = 3,
                 prochaineSeance = null,
-                isLoading = false
+                isLoading = false,
+                suggestion = SuggestionSeanceUiState(dialogueVisible = true)
             ),
-            suggestionState = SuggestionSeanceUiState(dialogueVisible = true),
             onSeanceClick = {},
             onListClick = {},
             onCreerClick = {},
