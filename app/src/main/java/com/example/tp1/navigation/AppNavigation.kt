@@ -17,6 +17,7 @@ import com.example.tp1.ui.screens.EntrainementDetailScreen
 import com.example.tp1.ui.screens.EntrainementsScreen
 import com.example.tp1.viewmodel.CreateEntrainementsViewModel
 import com.example.tp1.viewmodel.EntrainementsViewModel
+import com.example.tp1.viewmodel.SuggestionSeanceViewModel
 
 @Composable
 fun AppNavigation(
@@ -30,8 +31,11 @@ fun AppNavigation(
 
     NavHost(navController = navController, startDestination = AccueilRoute) {
         composable<AccueilRoute> {
+            val suggestionViewModel: SuggestionSeanceViewModel =
+                viewModel { SuggestionSeanceViewModel(repository, app.detecteurSecousse) }
             AccueilScreen(
                 viewModel = viewModel,
+                suggestionViewModel = suggestionViewModel,
                 onSeanceClick = { id -> navController.navigate(DetailRoute(id)) },
                 onListClick = { navController.navigate(ListeRoute) },
                 onCreerClick = { navController.navigate(CreerRoute) }

@@ -78,4 +78,10 @@
     <string name="exercice_equipement">Équipement : %1$s</string>
     <string name="reessayer">Réessayer</string>
     <string name="chargement_consignes_cd">Chargement des consignes</string>
+
+    <string name="surprenez_moi">Surprenez-moi</string>
+    <string name="suggestion_titre">Suggestion de séance</string>
+    <string name="suggestion_message">Pourquoi pas « %1$s » (%2$s) ?</string>
+    <string name="voir_la_fiche">Voir la fiche</string>
+    <string name="aucune_seance_a_suggerer">Aucune séance à suggérer</string>
 </resources>
