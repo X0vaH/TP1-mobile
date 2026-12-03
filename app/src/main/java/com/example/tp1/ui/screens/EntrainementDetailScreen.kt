@@ -59,6 +59,9 @@ import com.example.tp1.ui.components.SuiviGpsSection
 import com.example.tp1.viewmodel.EntrainementDetailUiState
 import com.example.tp1.viewmodel.EntrainementDetailViewModel
 import com.example.tp1.viewmodel.SuiviUiState
+import com.example.tp1.util.formaterDate
+import com.example.tp1.util.formaterHeure
+import com.example.tp1.util.localeCourante
 
 @Composable
 fun EntrainementDetailScreen(
@@ -268,6 +271,7 @@ private fun DetailCorps(
             label = stringResource(R.string.label_notes),
             valeur = entrainement.notes
         )
+        RappelDetail(entrainement)
         SuiviGpsSection(
             entrainement = entrainement,
             suivi = suivi,
@@ -304,6 +308,36 @@ private fun DetailCorps(
             )
         }
     }
+}
+
+// Date/heure prévue et état du rappel (affichage seulement)
+@Composable
+private fun RappelDetail(entrainement: Entrainement) {
+    val dateHeure = entrainement.dateHeurePrevue
+    if (dateHeure == null && !entrainement.rappelActif) return
+
+    val locale = localeCourante()
+    val context = LocalContext.current
+    if (dateHeure != null) {
+        DetailChamp(
+            label = stringResource(R.string.fiche_date_heure_prevue),
+            valeur = stringResource(
+                R.string.formulaire_date_heure_valeur,
+                formaterDate(dateHeure, locale),
+                formaterHeure(dateHeure, locale, context)
+            )
+        )
+    }
+    DetailChamp(
+        label = stringResource(R.string.fiche_rappel),
+        valeur = stringResource(
+            when {
+                !entrainement.rappelActif -> R.string.fiche_rappel_inactif
+                entrainement.rappelEnvoye -> R.string.fiche_rappel_envoye
+                else -> R.string.fiche_rappel_actif
+            }
+        )
+    )
 }
 
 @Preview(name = "Clair")

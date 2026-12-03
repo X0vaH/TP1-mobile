@@ -26,6 +26,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:label="@string/app_name"
             android:theme="@style/Theme.TrainingAppTheme"
             android:windowSoftInputMode="adjustResize"
@@ -34,6 +35,18 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Lien profond tp1://seance/{id} : ouvre la fiche d'une séance (notification de rappel).
+                 Doit correspondre à LIEN_PROFOND_SCHEMA / LIEN_PROFOND_HOTE dans navigation/Routes.kt -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data
+                    android:scheme="tp1"
+                    android:host="seance" />
             </intent-filter>
         </activity>
 

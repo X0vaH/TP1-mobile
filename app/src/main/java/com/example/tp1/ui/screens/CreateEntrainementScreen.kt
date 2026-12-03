@@ -1,5 +1,12 @@
 package com.example.tp1.ui.screens
 
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +45,16 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.example.tp1.ui.components.ExplicationPermissionRappelDialog
+import com.example.tp1.ui.components.RappelSection
+import com.example.tp1.ui.components.doitDemanderPermissionNotifications
+import com.example.tp1.ui.components.memoriserPermissionNotificationsDemandee
+import com.example.tp1.ui.components.notificationsAutorisees
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +85,34 @@ fun CreateEntrainementScreen(
     viewModel: CreateEntrainementsViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // Rappels : état des notifications relu à chaque retour à l'écran (l'utilisateur a pu changer les paramètres)
+    var notificationsOk by remember { mutableStateOf(notificationsAutorisees(context)) }
+    LifecycleResumeEffect(Unit) {
+        notificationsOk = notificationsAutorisees(context)
+        onPauseOrDispose { }
+    }
+    // Explication affichée avant la demande système (jamais au démarrage : seulement quand on active le rappel)
+    var afficherExplicationPermission by rememberSaveable { mutableStateOf(false) }
+    val launcherPermissionNotifications = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) {
+        // En cas de refus, l'avertissement sous l'interrupteur informe que le rappel ne s'affichera pas
+        notificationsOk = notificationsAutorisees(context)
+    }
+
+    // Validation en temps réel : quand l'heure prévue est atteinte, la date devient « passée » sans action de l'utilisateur
+    LaunchedEffect(uiState.rappelActif, uiState.dateHeurePrevue) {
+        val dateHeure = uiState.dateHeurePrevue
+        if (uiState.rappelActif && dateHeure != null) {
+            val restant = dateHeure - System.currentTimeMillis()
+            if (restant > 0) {
+                delay(restant + 1)
+                viewModel.revaliderRappel()
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -100,7 +145,42 @@ fun CreateEntrainementScreen(
             onRetirerExercice = viewModel::retirerExercice,
             onSeriesChange = viewModel::modifierSeries,
             onRepetitionsChange = viewModel::modifierRepetitions,
-            onChargeChange = viewModel::modifierCharge
+            onChargeChange = viewModel::modifierCharge,
+            onDateHeurePrevueChange = viewModel::modifierDateHeurePrevue,
+            onRappelActifChange = { actif ->
+                // Le rappel est activé même si la permission est refusée ensuite (il ne s'affichera simplement pas)
+                viewModel.modifierRappelActif(actif)
+                if (actif && doitDemanderPermissionNotifications(context)) {
+                    afficherExplicationPermission = true
+                }
+            },
+            notificationsAutorisees = notificationsOk,
+            onOuvrirParametresNotifications = {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                } else {
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                }
+                context.startActivity(intent)
+            }
+        )
+    }
+
+    if (afficherExplicationPermission) {
+        ExplicationPermissionRappelDialog(
+            onContinuer = {
+                afficherExplicationPermission = false
+                memoriserPermissionNotificationsDemandee(context)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    launcherPermissionNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            // Annulation : le rappel reste actif, l'avertissement sous l'interrupteur est affiché
+            onAnnuler = {
+                afficherExplicationPermission = false
+                memoriserPermissionNotificationsDemandee(context)
+            }
         )
     }
 
@@ -254,17 +334,12 @@ fun CreateEntrainementContent(
     onRetirerExercice: (Int) -> Unit,
     onSeriesChange: (Int, String) -> Unit,
     onRepetitionsChange: (Int, String) -> Unit,
-    onChargeChange: (Int, String) -> Unit
+    onChargeChange: (Int, String) -> Unit,
+    onDateHeurePrevueChange: (Long?) -> Unit = {},
+    onRappelActifChange: (Boolean) -> Unit = {},
+    notificationsAutorisees: Boolean = true,
+    onOuvrirParametresNotifications: () -> Unit = {}
 ) {
-    val isFormValid = !uiState.isLoading && uiState.titre.trim().length >= 3 &&
-            uiState.intensite in 1..10 &&
-            uiState.activite != null &&
-            uiState.lieu.isNotBlank() &&
-            uiState.erreurTitre == null &&
-            uiState.erreurActivite == null &&
-            uiState.erreurLieu == null &&
-            uiState.erreurNotes == null
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -373,6 +448,17 @@ fun CreateEntrainementContent(
             Text(stringResource(it), color = MaterialTheme.colorScheme.error)
         }
 
+        // Date et heure prévues + rappel
+        RappelSection(
+            dateHeurePrevue = uiState.dateHeurePrevue,
+            rappelActif = uiState.rappelActif,
+            erreurDateHeure = uiState.erreurDateHeure,
+            notificationsAutorisees = notificationsAutorisees,
+            onDateHeureChange = onDateHeurePrevueChange,
+            onRappelActifChange = onRappelActifChange,
+            onOuvrirParametresNotifications = onOuvrirParametresNotifications
+        )
+
         // Notes
         OutlinedTextField(
             value = uiState.notes,
@@ -399,10 +485,10 @@ fun CreateEntrainementContent(
             )
         }
 
-        // Save Button
+        // Bouton désactivé tant qu'une règle du formulaire (TP1 + rappel) n'est pas respectée
         Button(
             onClick = onSaveClick,
-            enabled = isFormValid && !uiState.isSaving,
+            enabled = uiState.peutEnregistrer,
             modifier = Modifier.align(Alignment.End)
         ) {
             Text(stringResource(if (uiState.estModification) R.string.enregistrer_modifications else R.string.creer_form_btn_txt))
@@ -429,7 +515,9 @@ fun CreateEntrainementScreenPreview() {
                 lieu = "Parc",
                 exterieur = true,
                 intensite = 6,
-                notes = "Belle sortie"
+                notes = "Belle sortie",
+                dateHeurePrevue = System.currentTimeMillis() + 86_400_000L,
+                rappelActif = true
             ),
             onTitreChange = {},
             onSaveClick = {},

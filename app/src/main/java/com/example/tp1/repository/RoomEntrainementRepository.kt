@@ -58,12 +58,21 @@ class RoomEntrainementRepository(
     }
 
     override suspend fun modifier(entrainement: Entrainement) {
-        val actuel = obtenirParId(entrainement.id)
-            ?: throw ExceptionLocalisee(R.string.erreur_seance_inexistante)
         if (entrainement.titre.trim().length < 3) throw ExceptionLocalisee(R.string.error_title)
         if (entrainement.lieu.isBlank()) throw ExceptionLocalisee(R.string.erreur_location)
         if (entrainement.intensite !in 1..10) throw ExceptionLocalisee(R.string.erreur_intensite_plage)
+        if (entrainement.rappelActif && entrainement.dateHeurePrevue == null) {
+            throw ExceptionLocalisee(R.string.erreur_rappel_date_requise)
+        }
+        // Lecture dans la transaction : le Worker peut marquer le rappel envoyé en même temps
         database.withTransaction {
+            val actuel = obtenirParId(entrainement.id)
+                ?: throw ExceptionLocalisee(R.string.erreur_seance_inexistante)
+            // Le rappel redevient « non envoyé » si la date/heure change ou si le rappel est réactivé
+            val rappelEnvoye =
+                if (entrainement.dateHeurePrevue != actuel.dateHeurePrevue ||
+                    (entrainement.rappelActif && !actuel.rappelActif)
+                ) false else actuel.rappelEnvoye
             entrainementDao.modifierEntrainement(
                 actuel.copy(
                     titre = entrainement.titre.trim(),
@@ -71,7 +80,10 @@ class RoomEntrainementRepository(
                     lieu = entrainement.lieu.trim(),
                     exterieur = entrainement.exterieur,
                     intensite = entrainement.intensite,
-                    notes = entrainement.notes
+                    notes = entrainement.notes,
+                    dateHeurePrevue = entrainement.dateHeurePrevue,
+                    rappelActif = entrainement.rappelActif,
+                    rappelEnvoye = rappelEnvoye
                 ).toEntity()
             )
             remplacerExercices(id = actuel.id, exercices = entrainement.exercices)
@@ -79,8 +91,14 @@ class RoomEntrainementRepository(
     }
 
     override suspend fun ajouter(entrainement: Entrainement) {
+        if (entrainement.rappelActif && entrainement.dateHeurePrevue == null) {
+            throw ExceptionLocalisee(R.string.erreur_rappel_date_requise)
+        }
         database.withTransaction {
-            val id = entrainementDao.insererEntrainement(entrainement.toEntity().copy(id = 0))
+            // Une nouvelle séance n'a jamais encore reçu de rappel
+            val id = entrainementDao.insererEntrainement(
+                entrainement.toEntity().copy(id = 0, rappelEnvoye = false)
+            )
             remplacerExercices(id = id.toInt(), exercices = entrainement.exercices)
         }
     }
@@ -106,6 +124,14 @@ class RoomEntrainementRepository(
             ?: throw ExceptionLocalisee(R.string.erreur_seance_inexistante)
         entrainement = entrainement.copy(estFavori = !entrainement.estFavori)
         entrainementDao.modifierEntrainement(entrainement.toEntity())
+    }
+
+    override suspend fun obtenirSeancesARappeler(maintenant: Long, limite: Long): List<Entrainement> {
+        return entrainementDao.obtenirSeancesARappeler(maintenant, limite).map { it.toModel() }
+    }
+
+    override suspend fun marquerRappelEnvoye(id: Int) {
+        entrainementDao.marquerRappelEnvoye(id)
     }
 
     override suspend fun supprimer(id: Int) {

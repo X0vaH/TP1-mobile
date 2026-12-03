@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.example.tp1.EntrainementApplication
 import com.example.tp1.repository.IEntrainementRepository
@@ -50,7 +51,10 @@ fun AppNavigation(
                 onBack = { navController.popBackStack() }
             )
         }
-        composable<DetailRoute> { backStackEntry ->
+        // Lien profond tp1://seance/{id} : ouvert par la notification de rappel
+        composable<DetailRoute>(
+            deepLinks = listOf(navDeepLink<DetailRoute>(basePath = LIEN_PROFOND_SEANCE_BASE))
+        ) { backStackEntry ->
             val route: DetailRoute = backStackEntry.toRoute()
             val detailViewModel: EntrainementDetailViewModel =
                 viewModel {
