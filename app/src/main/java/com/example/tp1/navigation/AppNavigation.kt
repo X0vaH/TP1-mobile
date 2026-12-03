@@ -12,6 +12,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.example.tp1.EntrainementApplication
 import com.example.tp1.repository.IEntrainementRepository
+import com.example.tp1.repository.SettingsRepository
 import com.example.tp1.ui.screens.AccueilScreen
 import com.example.tp1.ui.screens.CreateEntrainementScreen
 import com.example.tp1.ui.screens.EntrainementDetailScreen
@@ -33,7 +34,7 @@ fun AppNavigation(
     NavHost(navController = navController, startDestination = AccueilRoute) {
         composable<AccueilRoute> {
             val accueilViewModel: AccueilViewModel =
-                viewModel { AccueilViewModel(repository, app.detecteurSecousse) }
+                viewModel { AccueilViewModel(repository, app.detecteurSecousse, SettingsRepository(context)) }
             AccueilScreen(
                 viewModel = accueilViewModel,
                 onSeanceClick = { id -> navController.navigate(DetailRoute(id)) },

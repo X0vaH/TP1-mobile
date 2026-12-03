@@ -191,4 +191,17 @@
     <string name="fiche_rappel_actif">On (1 hour before the workout)</string>
     <string name="fiche_rappel_inactif">Off</string>
     <string name="fiche_rappel_envoye">Sent</string>
+
+    <!-- LockScreen -->
+    <string name="application_verrouille_label">App Locked</string>
+    <string name="attente_authentification_label">Please authenticate to continue.</string>
+    <string name="deverrouiller_avec_biometrie_label">Unlock with biometrics</string>
+    <string name="lancement_verification_bio_titre">Biometric Verification</string>
+    <string name="lancement_authentification_subtitle">Training app authentication</string>
+    <string name="success_auth_log_msg">Success from the manager!</string>
+    <string name="fail_auth_log_msg">One-time failure</string>
+    <string name="error_auth_log_msg">Error [%1$d]: %2$s</string>
+    <string name="auth_not_activated_log_msg">Biometrics not configured.</string>
+    <string name="verroullage_active_description_auth_toggle">Lock enabled</string>
+    <string name="verroullage_desactive_description_auth_toggle">Lock disabled</string>
 </resources>

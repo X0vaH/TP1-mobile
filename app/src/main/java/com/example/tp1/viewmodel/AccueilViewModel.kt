@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tp1.R
 import com.example.tp1.repository.IEntrainementRepository
+import com.example.tp1.repository.SettingsRepository
 import com.example.tp1.sensor.IDetecteurSecousse
 import com.example.tp1.util.MessageUi
 import com.example.tp1.util.versMessageUi
@@ -20,7 +21,8 @@ import kotlinx.coroutines.launch
 // ViewModel du tableau de bord uniquement.
 class AccueilViewModel(
     private val repository: IEntrainementRepository,
-    private val detecteur: IDetecteurSecousse
+    private val detecteur: IDetecteurSecousse,
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     private val _errorMessage = MutableStateFlow<MessageUi?>(null)
@@ -71,5 +73,16 @@ class AccueilViewModel(
 
     fun fermerSuggestion() {
         _suggestion.value = SuggestionSeanceUiState()
+    }
+
+    val verrouillageActif: StateFlow<Boolean> = settingsRepository.lockEnabled
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false
+        )
+
+    fun setVerrouillage(actif: Boolean) {
+        viewModelScope.launch { settingsRepository.setLockEnabled(actif) }
     }
 }
