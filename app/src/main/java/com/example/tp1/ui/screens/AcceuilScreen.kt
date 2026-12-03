@@ -22,19 +22,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tp1.R
 import com.example.tp1.ui.preview.entrainementsApercu
 import com.example.tp1.ui.theme.TrainingApp
+import com.example.tp1.ui.components.BoutonLangue
+import com.example.tp1.ui.components.LangueApp
 import com.example.tp1.ui.components.ProchaineSeanceCard
+import com.example.tp1.ui.components.changerLangueApp
 import com.example.tp1.viewmodel.AccueilUiState
 import com.example.tp1.ui.components.SuggestionSeanceDialog
 import com.example.tp1.viewmodel.AccueilViewModel
 import com.example.tp1.viewmodel.SuggestionSeanceUiState
-import kotlin.math.roundToInt
+import com.example.tp1.util.formaterPourcentage
+import com.example.tp1.util.localeCourante
 
 @Composable
 fun AccueilScreen(
@@ -52,7 +59,8 @@ fun AccueilScreen(
         onListClick = onListClick,
         onCreerClick = onCreerClick,
         onSurprenezMoiClick = viewModel::suggerer,
-        onFermerSuggestion = viewModel::fermerSuggestion
+        onFermerSuggestion = viewModel::fermerSuggestion,
+        onLangueChoisie = ::changerLangueApp
     )
 }
 
@@ -64,7 +72,8 @@ fun AccueilContent(
     onListClick: () -> Unit,
     onCreerClick: () -> Unit,
     onSurprenezMoiClick: () -> Unit,
-    onFermerSuggestion: () -> Unit
+    onFermerSuggestion: () -> Unit,
+    onLangueChoisie: (LangueApp) -> Unit = {}
 ) {
     if (uiState.suggestion.dialogueVisible) {
         SuggestionSeanceDialog(
@@ -78,18 +87,28 @@ fun AccueilContent(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = { BoutonLangue(onLangueChoisie = onLangueChoisie) }
+            )
+        }
     ) { padding ->
         when {
             uiState.isLoading -> Box(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center
-            ) { CircularProgressIndicator() }
+            ) {
+                val descriptionChargement = stringResource(R.string.chargement_cd)
+                CircularProgressIndicator(
+                    modifier = Modifier.semantics { contentDescription = descriptionChargement }
+                )
+            }
 
             uiState.errorMessage != null -> Box(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center
-            ) { Text(stringResource(R.string.erreur_chargement, uiState.errorMessage)) }
+            ) { Text(stringResource(R.string.erreur_chargement, uiState.errorMessage.resoudre())) }
 
             else -> Column(
                 modifier = Modifier
@@ -100,8 +119,10 @@ fun AccueilContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(
-                    text = stringResource(
-                        R.string.compteur_seances,
+                    // Le pluriel dépend du nombre total de séances
+                    text = pluralStringResource(
+                        R.plurals.compteur_seances,
+                        uiState.totalSeances,
                         uiState.seancesCompletees,
                         uiState.totalSeances
                     ),
@@ -115,7 +136,7 @@ fun AccueilContent(
                 Text(
                     stringResource(
                         R.string.pourcentage_progression,
-                        (uiState.progression * 100).roundToInt()
+                        formaterPourcentage(uiState.progression, localeCourante())
                     )
                 )
 

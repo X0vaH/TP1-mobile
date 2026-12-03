@@ -1,7 +1,14 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" tools:ignore="Typos">TP1</string>
-    <string name="compteur_seances">%1$d / %2$d séances complétées</string>
-    <string name="pourcentage_progression">%1$d %% de progression</string>
+    <string name="app_name" translatable="false" tools:ignore="Typos">TP1</string>
+    <!-- Langue demandée à l'API MoveBase : suit la langue des ressources choisie par Android -->
+    <string name="langue_api">fr</string>
+
+    <plurals name="compteur_seances">
+        <item quantity="one">%1$d / %2$d séance complétée</item>
+        <item quantity="many">%1$d / %2$d séances complétées</item>
+        <item quantity="other">%1$d / %2$d séances complétées</item>
+    </plurals>
+    <string name="pourcentage_progression">%1$s de progression</string>
     <string name="titre_prochaine_seance">Prochaine séance</string>
     <string name="aucune_seance_a_venir">Aucune séance à venir</string>
     <string name="tous_les_entrainements">Tous les entraînements</string>
@@ -26,9 +33,9 @@
     <string name="label_lieu">Lieu</string>
     <string name="lieu_exterieur">Extérieur</string>
     <string name="lieu_interieur">Intérieur</string>
-    <string name="lieu_avec_type">%1$s (%2$s)</string>
+    <string name="lieu_avec_type" translatable="false">%1$s (%2$s)</string>
     <string name="label_intensite">Intensité</string>
-    <string name="intensite_valeur">%1$d/10</string>
+    <string name="intensite_valeur" translatable="false">%1$d/10</string>
     <string name="label_notes">Notes / Consignes</string>
     <string name="seance_completee">Séance complétée</string>
     <string name="entrainement_introuvable">Entraînement introuvable</string>
@@ -43,11 +50,11 @@
     <string name="card_intensite">Intensité : %1$d/10</string>
     <string name="card_notes">Notes : %1$s</string>
     <string name="erreur_chargement">Erreur : %1$s</string>
-
+    <string name="chargement_cd">Chargement en cours</string>
 
     <string name="activite_musculation">Musculation</string>
     <string name="activite_course">Course</string>
-    <string name="activite_velo">Velo</string>
+    <string name="activite_velo">Vélo</string>
     <string name="activite_natation">Natation</string>
     <string name="activite_yoga">Yoga</string>
     <string name="activite_autre">Autre</string>
@@ -55,7 +62,10 @@
     <string name="error_intensity">L\'intensité est obligatoire</string>
     <string name="error_title">Le titre doit contenir au moins 3 caractères</string>
     <string name="error_activity_type">Le type d\'activité est obligatoire</string>
-
+    <string name="erreur_intensite_plage">L\'intensité doit être comprise entre 1 et 10</string>
+    <string name="erreur_series">Le nombre de séries doit être un entier d\'au moins 1</string>
+    <string name="erreur_repetitions">Le nombre de répétitions doit être un entier d\'au moins 1</string>
+    <string name="erreur_charge">La charge doit être un nombre positif ou nul</string>
 
     <string name="modifier_seance">Modifier la séance</string>
     <string name="enregistrer_modifications">Enregistrer les modifications</string>
@@ -63,7 +73,7 @@
     <string name="exercices_titre">Exercices</string>
     <string name="ajouter_exercice">Ajouter un exercice</string>
     <string name="aucun_exercice">Aucun exercice ajouté</string>
-    <string name="retirer_exercice">Retirer l\'exercice</string>
+    <string name="retirer_exercice">Retirer l\'exercice %1$s</string>
     <string name="label_series">Séries</string>
     <string name="label_repetitions">Répétitions</string>
     <string name="label_charge">Charge (kg)</string>
@@ -73,12 +83,70 @@
     <string name="rechercher">Rechercher</string>
     <string name="fermer">Fermer</string>
     <string name="aucun_resultat_exercice">Aucun exercice en français trouvé</string>
-    <string name="exercice_series_repetitions">%1$d séries × %2$d répétitions</string>
+    <plurals name="nombre_series">
+        <item quantity="one">%1$d série</item>
+        <item quantity="many">%1$d séries</item>
+        <item quantity="other">%1$d séries</item>
+    </plurals>
+    <plurals name="nombre_repetitions">
+        <item quantity="one">%1$d répétition</item>
+        <item quantity="many">%1$d répétitions</item>
+        <item quantity="other">%1$d répétitions</item>
+    </plurals>
+    <string name="exercice_series_repetitions">%1$s × %2$s</string>
     <string name="exercice_charge">Charge : %1$s kg</string>
     <string name="exercice_equipement">Équipement : %1$s</string>
+    <string name="exercice_distance_km">Distance : %1$s km</string>
+    <string name="exercice_distance_mi">Distance : %1$s mi</string>
+    <string name="exercice_duree">Durée : %1$s</string>
+    <string name="exercice_rappel">Rappel : %1$s à %2$s</string>
     <string name="reessayer">Réessayer</string>
     <string name="chargement_consignes_cd">Chargement des consignes</string>
 
+    <!-- Recherche MoveBase (écran liste) -->
+    <string name="recherche_movebase_label">Rechercher sur MoveBase (ex. : squat)</string>
+    <string name="rechercher_exercices_cd">Rechercher les exercices</string>
+    <plurals name="resultats_movebase_titre">
+        <item quantity="one">%1$d résultat MoveBase</item>
+        <item quantity="many">%1$d résultats MoveBase</item>
+        <item quantity="other">%1$d résultats MoveBase</item>
+    </plurals>
+    <string name="aucun_exercice_pour">Aucun exercice trouvé pour « %1$s ».</string>
+    <string name="cible_et_equipement" translatable="false">%1$s • %2$s</string>
+    <string name="ajouter">Ajouter</string>
+    <string name="ajoute">Ajouté</string>
+    <string name="ajouter_exercice_cd">Ajouter l\'exercice %1$s</string>
+    <string name="importation_en_cours_cd">Importation en cours</string>
+
+    <!-- Exercice importé depuis MoveBase -->
+    <string name="import_lieu_defaut">Gym</string>
+    <string name="import_notes_cible">Muscle ciblé : %1$s</string>
+    <string name="import_notes_equipement">Équipement : %1$s</string>
+    <string name="import_notes_source">Source MoveBase : %1$s</string>
+
+    <!-- Messages d'erreur -->
+    <string name="erreur_seance_inexistante">Cette séance n\'existe plus.</string>
+    <string name="erreur_chargement_seance">Impossible de charger la séance.</string>
+    <string name="erreur_chargement_donnees">Impossible de charger les entraînements.</string>
+    <string name="erreur_enregistrement">Impossible d\'enregistrer la séance.</string>
+    <string name="erreur_recherche">Erreur lors de la recherche.</string>
+    <string name="erreur_importation">Erreur lors de l\'importation.</string>
+    <string name="erreur_mot_cle_requis">Veuillez saisir un mot-clé.</string>
+    <string name="erreur_cle_api">La clé API RapidAPI n\'est pas configurée.</string>
+    <string name="erreur_exercice_inconnu">Exercice inconnu.</string>
+    <string name="erreur_recherche_movebase">La recherche MoveBase a échoué.</string>
+    <string name="erreur_chargement_exercice">Le chargement de l\'exercice a échoué.</string>
+    <string name="erreur_reseau_movebase">Impossible de joindre MoveBase. Vérifiez votre connexion Internet. Vos séances enregistrées restent accessibles et modifiables hors ligne.</string>
+    <string name="erreur_acces_movebase">Accès MoveBase refusé. Vérifiez votre clé et votre abonnement RapidAPI.</string>
+    <string name="erreur_limite_movebase">Limite de requêtes RapidAPI atteinte. Réessayez plus tard.</string>
+    <string name="erreur_serveur_movebase">Erreur du serveur MoveBase : %1$d.</string>
+
+    <!-- Choix de la langue (accueil). Chaque langue est nommée dans sa propre langue. -->
+    <string name="changer_langue_cd">Changer la langue</string>
+    <string name="langue_francais" translatable="false">Français</string>
+    <string name="langue_anglais" translatable="false">English</string>
+
+    <!-- Suggestion par secousse (tableau de bord) -->
     <string name="surprenez_moi">Surprenez-moi</string>
     <string name="suggestion_titre">Suggestion de séance</string>
     <string name="suggestion_message">Pourquoi pas « %1$s » (%2$s) ?</string>

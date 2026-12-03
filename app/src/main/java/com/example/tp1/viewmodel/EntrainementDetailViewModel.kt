@@ -3,7 +3,9 @@ package com.example.tp1.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tp1.BuildConfig
+import com.example.tp1.R
 import com.example.tp1.repository.IEntrainementRepository
+import com.example.tp1.util.versMessageUi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -83,7 +85,7 @@ class EntrainementDetailViewModel(
                         }
                     }
                     .onFailure { e ->
-                        _consignes.update { it.copy(erreur = e.message ?: e.toString()) }
+                        _consignes.update { it.copy(erreur = e.versMessageUi(R.string.erreur_chargement_exercice)) }
                         // On s'arrête au premier échec : le bouton Réessayer reprend les consignes manquantes
                         return
                     }

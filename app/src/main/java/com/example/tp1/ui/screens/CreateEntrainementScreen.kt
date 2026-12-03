@@ -44,7 +44,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -149,46 +152,23 @@ private fun ExercicesSection(
                         IconButton(onClick = { onRetirerClick(index) }) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = stringResource(R.string.retirer_exercice)
+                                contentDescription = stringResource(R.string.retirer_exercice, exercice.nom)
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = exercice.series,
-                            onValueChange = { onSeriesChange(index, it) },
-                            label = { Text(stringResource(R.string.label_series)) },
-                            isError = exercice.erreurSeries != null,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = exercice.repetitions,
-                            onValueChange = { onRepetitionsChange(index, it) },
-                            label = { Text(stringResource(R.string.label_repetitions)) },
-                            isError = exercice.erreurRepetitions != null,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = exercice.charge,
-                            onValueChange = { onChargeChange(index, it) },
-                            label = { Text(stringResource(R.string.label_charge)) },
-                            isError = exercice.erreurCharge != null,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    ChampsExercice(
+                        exercice = exercice,
+                        onSeriesChange = { onSeriesChange(index, it) },
+                        onRepetitionsChange = { onRepetitionsChange(index, it) },
+                        onChargeChange = { onChargeChange(index, it) }
+                    )
                     listOfNotNull(
                         exercice.erreurSeries,
                         exercice.erreurRepetitions,
                         exercice.erreurCharge
                     ).forEach {
                         Text(
-                            text = it,
+                            text = stringResource(it),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -203,6 +183,60 @@ private fun ExercicesSection(
         }
     }
 }
+
+/**
+ * Champs Séries / Répétitions / Charge.
+ * Côte à côte normalement, mais empilés quand la police est agrandie pour éviter que les libellés soient tronqués.
+ */
+@Composable
+private fun ChampsExercice(
+    exercice: ExerciceFormUiState,
+    onSeriesChange: (String) -> Unit,
+    onRepetitionsChange: (String) -> Unit,
+    onChargeChange: (String) -> Unit
+) {
+    val policeAgrandie = LocalDensity.current.fontScale > SEUIL_POLICE_AGRANDIE
+    val champs: @Composable (Modifier) -> Unit = { champModifier ->
+        OutlinedTextField(
+            value = exercice.series,
+            onValueChange = onSeriesChange,
+            label = { Text(stringResource(R.string.label_series)) },
+            isError = exercice.erreurSeries != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = champModifier
+        )
+        OutlinedTextField(
+            value = exercice.repetitions,
+            onValueChange = onRepetitionsChange,
+            label = { Text(stringResource(R.string.label_repetitions)) },
+            isError = exercice.erreurRepetitions != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = champModifier
+        )
+        OutlinedTextField(
+            value = exercice.charge,
+            onValueChange = onChargeChange,
+            label = { Text(stringResource(R.string.label_charge)) },
+            isError = exercice.erreurCharge != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = champModifier
+        )
+    }
+    if (policeAgrandie) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            champs(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            champs(Modifier.weight(1f))
+        }
+    }
+}
+
+private const val SEUIL_POLICE_AGRANDIE = 1.3f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -323,12 +357,16 @@ fun CreateEntrainementContent(
             stringResource(R.string.intensite_form_lbl, uiState.intensite),
             style = MaterialTheme.typography.labelLarge
         )
+        // TalkBack annonce « Intensité » suivi de la valeur du curseur
+        val libelleIntensite = stringResource(R.string.label_intensite)
         Slider(
             value = uiState.intensite.toFloat(),
             onValueChange = { onIntensiteChange(it.roundToInt()) },
             valueRange = 1f..10f,
             steps = 8,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = libelleIntensite }
         )
 
         uiState.erreurIntensite?.let {
@@ -342,7 +380,7 @@ fun CreateEntrainementContent(
             label = { Text(stringResource(R.string.label_notes)) },
             isError = uiState.erreurNotes != null,
             supportingText = {
-                uiState.erreurNotes?.let { Text(it) }
+                uiState.erreurNotes?.let { Text(stringResource(it)) }
             },
             minLines = 3,
             maxLines = 6,
@@ -373,7 +411,7 @@ fun CreateEntrainementContent(
         // Global Error Message
         uiState.erreur?.let {
             Text(
-                text = stringResource(R.string.erreur_form_lbl, it),
+                text = stringResource(R.string.erreur_form_lbl, it.resoudre()),
                 color = MaterialTheme.colorScheme.error
             )
         }

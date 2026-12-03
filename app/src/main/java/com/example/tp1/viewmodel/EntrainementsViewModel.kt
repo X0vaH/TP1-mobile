@@ -3,9 +3,12 @@ package com.example.tp1.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tp1.BuildConfig
+import com.example.tp1.R
 import com.example.tp1.data.TypeActivite
 import com.example.tp1.network.ExerciceDTO
 import com.example.tp1.repository.IEntrainementRepository
+import com.example.tp1.util.MessageUi
+import com.example.tp1.util.versMessageUi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +28,7 @@ class EntrainementsViewModel(
     private val _rechercheQuery = MutableStateFlow("")
     private val _filtreFavoris = MutableStateFlow(false)
     private val _typeActivite = MutableStateFlow<TypeActivite?>(null)
-    private val _errorMessage = MutableStateFlow<String?>(null)
+    private val _errorMessage = MutableStateFlow<MessageUi?>(null)
 
     private val rechercheApiState = MutableStateFlow(RechercheMoveBaseUiState())
     private val filtresState = combine(_rechercheQuery, _filtreFavoris, _typeActivite) { query, favoris, type ->
@@ -34,7 +37,7 @@ class EntrainementsViewModel(
 
     private val entrainementsFlow = repository.observerEntrainements()
         .catch { e ->
-            _errorMessage.value = e.message
+            _errorMessage.value = e.versMessageUi(R.string.erreur_chargement_donnees)
             emit(emptyList())
         }
 
@@ -96,12 +99,12 @@ class EntrainementsViewModel(
                         rechercheApiState.update { it.copy(resultats = exercices, afficherResultats = true) }
                     }
                     .onFailure { e ->
-                        rechercheApiState.update { it.copy(erreur = e.message ?: "Erreur lors de la recherche.") }
+                        rechercheApiState.update { it.copy(erreur = e.versMessageUi(R.string.erreur_recherche)) }
                     }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                rechercheApiState.update { it.copy(erreur = e.message ?: "Erreur lors de la recherche.") }
+                rechercheApiState.update { it.copy(erreur = e.versMessageUi(R.string.erreur_recherche)) }
             } finally {
                 rechercheApiState.update { it.copy(isSearching = false) }
             }
@@ -123,12 +126,12 @@ class EntrainementsViewModel(
                         _typeActivite.value = null
                     }
                     .onFailure { e ->
-                        rechercheApiState.update { it.copy(erreur = e.message ?: "Erreur lors de l'importation.") }
+                        rechercheApiState.update { it.copy(erreur = e.versMessageUi(R.string.erreur_importation)) }
                     }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                rechercheApiState.update { it.copy(erreur = e.message ?: "Erreur lors de l'importation.") }
+                rechercheApiState.update { it.copy(erreur = e.versMessageUi(R.string.erreur_importation)) }
             } finally {
                 rechercheApiState.update { it.copy(idImportEnCours = null) }
             }

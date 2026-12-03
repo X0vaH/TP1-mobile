@@ -1,6 +1,7 @@
 package com.example.tp1.repository
 
 import retrofit2.HttpException
+import com.example.tp1.R
 import com.example.tp1.data.Entrainement
 import com.example.tp1.data.ExerciceSeance
 import com.example.tp1.data.TypeActivite
@@ -12,7 +13,7 @@ import com.example.tp1.database.toEntity
 import com.example.tp1.database.toModel
 import com.example.tp1.network.ExerciceApiService
 import com.example.tp1.network.ExerciceDTO
-import com.example.tp1.network.RetrofitInstance
+import com.example.tp1.util.ExceptionLocalisee
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -22,8 +23,15 @@ class RoomEntrainementRepository(
     private val database: EntrainementDatabase,
     private val entrainementDao: EntrainementDAO,
     private val exerciceSeanceDao: ExerciceSeanceDAO,
-    private val apiService: ExerciceApiService = RetrofitInstance.api
+    private val apiService: ExerciceApiService,
+    // Accès aux ressources traduites (langue de l'API, textes enregistrés lors d'une importation)
+    private val texte: FournisseurTexte
 ) : IEntrainementRepository {
+
+    // La langue demandée à MoveBase suit la langue des ressources de l'application (values / values-en)
+    private val langueApi: String
+        get() = texte.texte(R.string.langue_api)
+
     override suspend fun chargerEntrainements(): List<Entrainement> {
         return entrainementDao.chargerTousLesEntrainements().map { entity ->
             entity.toModel()
@@ -51,10 +59,10 @@ class RoomEntrainementRepository(
 
     override suspend fun modifier(entrainement: Entrainement) {
         val actuel = obtenirParId(entrainement.id)
-            ?: throw IllegalArgumentException("Cette séance n'existe plus.")
-        require(entrainement.titre.trim().length >= 3) { "Le titre doit contenir au moins 3 caractères." }
-        require(entrainement.lieu.isNotBlank()) { "Veuillez saisir un lieu." }
-        require(entrainement.intensite in 1..10) { "L'intensité doit être comprise entre 1 et 10." }
+            ?: throw ExceptionLocalisee(R.string.erreur_seance_inexistante)
+        if (entrainement.titre.trim().length < 3) throw ExceptionLocalisee(R.string.error_title)
+        if (entrainement.lieu.isBlank()) throw ExceptionLocalisee(R.string.erreur_location)
+        if (entrainement.intensite !in 1..10) throw ExceptionLocalisee(R.string.erreur_intensite_plage)
         database.withTransaction {
             entrainementDao.modifierEntrainement(
                 actuel.copy(
@@ -84,14 +92,14 @@ class RoomEntrainementRepository(
 
     override suspend fun basculerComplete(id: Int) {
         var entrainement = entrainementDao.trouverParId(id)?.toModel()
-            ?: throw IllegalArgumentException("Cannot find entrainement with Id $id")
+            ?: throw ExceptionLocalisee(R.string.erreur_seance_inexistante)
         entrainement = entrainement.copy(estComplete = !entrainement.estComplete)
         entrainementDao.modifierEntrainement(entrainement.toEntity())
     }
 
     override suspend fun basculerFavori(id: Int) {
         var entrainement = entrainementDao.trouverParId(id)?.toModel()
-            ?: throw IllegalArgumentException("Cannot find entrainement with Id $id")
+            ?: throw ExceptionLocalisee(R.string.erreur_seance_inexistante)
         entrainement = entrainement.copy(estFavori = !entrainement.estFavori)
         entrainementDao.modifierEntrainement(entrainement.toEntity())
     }
@@ -106,21 +114,22 @@ class RoomEntrainementRepository(
     ): Result<List<ExerciceDTO>> {
         val recherche = motCle.trim()
         if (recherche.isEmpty()) {
-            return Result.failure(IllegalArgumentException("Veuillez saisir un mot-clé."))
+            return Result.failure(ExceptionLocalisee(R.string.erreur_mot_cle_requis))
         }
         if (apiKey.isBlank()) {
-            return Result.failure(IllegalArgumentException("La clé API RapidAPI n'est pas configurée."))
+            return Result.failure(ExceptionLocalisee(R.string.erreur_cle_api))
         }
 
+        val langue = langueApi
         return appelerMoveBase {
             val reponse = apiService.chercherExercices(
                 motCle = recherche,
                 apiKey = apiKey,
-                langue = "fr",
+                langue = langue,
                 limite = 100
             )
-            check(reponse.success) { "La recherche MoveBase a échoué." }
-            reponse.data.filter { it.lang.equals("fr", ignoreCase = true) }
+            if (!reponse.success) throw ExceptionLocalisee(R.string.erreur_recherche_movebase)
+            reponse.data.filter { it.lang.equals(langue, ignoreCase = true) }
         }
     }
 
@@ -129,15 +138,16 @@ class RoomEntrainementRepository(
         apiKey: String
     ): Result<ExerciceDTO> {
         if (idExterne.isBlank()) {
-            return Result.failure(IllegalArgumentException("Exercice inconnu."))
+            return Result.failure(ExceptionLocalisee(R.string.erreur_exercice_inconnu))
         }
         if (apiKey.isBlank()) {
-            return Result.failure(IllegalArgumentException("La clé API RapidAPI n'est pas configurée."))
+            return Result.failure(ExceptionLocalisee(R.string.erreur_cle_api))
         }
 
+        val langue = langueApi
         return appelerMoveBase {
-            val reponse = apiService.obtenirExercice(id = idExterne, apiKey = apiKey, langue = "fr")
-            check(reponse.success) { "Le chargement de l'exercice a échoué." }
+            val reponse = apiService.obtenirExercice(id = idExterne, apiKey = apiKey, langue = langue)
+            if (!reponse.success) throw ExceptionLocalisee(R.string.erreur_chargement_exercice)
             reponse.data
         }
     }
@@ -148,18 +158,14 @@ class RoomEntrainementRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
-            Result.failure(Exception(
-                "Impossible de joindre MoveBase. Vérifiez votre connexion Internet. " +
-                    "Vos séances enregistrées restent accessibles et modifiables hors ligne.",
-                e
-            ))
+            Result.failure(ExceptionLocalisee(R.string.erreur_reseau_movebase, cause = e))
         } catch (e: HttpException) {
-            val message = when (e.code()) {
-                401, 403 -> "Accès MoveBase refusé. Vérifiez votre clé et votre abonnement RapidAPI."
-                429 -> "Limite de requêtes RapidAPI atteinte. Réessayez plus tard."
-                else -> "Erreur du serveur MoveBase : ${e.code()}."
+            val erreur = when (e.code()) {
+                401, 403 -> ExceptionLocalisee(R.string.erreur_acces_movebase, cause = e)
+                429 -> ExceptionLocalisee(R.string.erreur_limite_movebase, cause = e)
+                else -> ExceptionLocalisee(R.string.erreur_serveur_movebase, listOf(e.code()), e)
             }
-            Result.failure(Exception(message, e))
+            Result.failure(erreur)
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -167,12 +173,13 @@ class RoomEntrainementRepository(
 
     override suspend fun importerExercice(exercice: ExerciceDTO): Result<Unit> {
         return try {
+            // Les notes sont enregistrées dans la langue de l'application au moment de l'importation
             val notes = buildString {
                 appendLine(exercice.instructions)
                 appendLine()
-                appendLine("Muscle ciblé : ${exercice.target}")
-                appendLine("Équipement : ${exercice.equipment}")
-                appendLine("Source MoveBase : ${exercice.id}")
+                appendLine(texte.texte(R.string.import_notes_cible, exercice.target))
+                appendLine(texte.texte(R.string.import_notes_equipement, exercice.equipment))
+                appendLine(texte.texte(R.string.import_notes_source, exercice.id))
                 append(exercice.attribution)
             }
 
@@ -181,7 +188,7 @@ class RoomEntrainementRepository(
                     id = 0,
                     titre = exercice.name,
                     activite = TypeActivite.MUSCULATION,
-                    lieu = "Gym",
+                    lieu = texte.texte(R.string.import_lieu_defaut),
                     exterieur = false,
                     intensite = 1,
                     notes = notes,

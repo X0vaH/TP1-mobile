@@ -2,8 +2,11 @@ package com.example.tp1.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.tp1.R
 import com.example.tp1.repository.IEntrainementRepository
 import com.example.tp1.sensor.IDetecteurSecousse
+import com.example.tp1.util.MessageUi
+import com.example.tp1.util.versMessageUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,12 +23,12 @@ class AccueilViewModel(
     private val detecteur: IDetecteurSecousse
 ) : ViewModel() {
 
-    private val _errorMessage = MutableStateFlow<String?>(null)
+    private val _errorMessage = MutableStateFlow<MessageUi?>(null)
     private val _suggestion = MutableStateFlow(SuggestionSeanceUiState())
 
     private val entrainementsFlow = repository.observerEntrainements()
         .catch { e ->
-            _errorMessage.value = e.message
+            _errorMessage.value = e.versMessageUi(R.string.erreur_chargement_donnees)
             emit(emptyList())
         }
 
