@@ -96,10 +96,6 @@
     <string name="exercice_series_repetitions">%1$s × %2$s</string>
     <string name="exercice_charge">Charge : %1$s kg</string>
     <string name="exercice_equipement">Équipement : %1$s</string>
-    <string name="exercice_distance_km">Distance : %1$s km</string>
-    <string name="exercice_distance_mi">Distance : %1$s mi</string>
-    <string name="exercice_duree">Durée : %1$s</string>
-    <string name="exercice_rappel">Rappel : %1$s à %2$s</string>
     <string name="reessayer">Réessayer</string>
     <string name="chargement_consignes_cd">Chargement des consignes</string>
 
