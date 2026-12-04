@@ -36,7 +36,9 @@ fun SuiviGpsSection(
     onArreterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val aUnResultat = entrainement.distanceParcourueKm != null && entrainement.dureeReelleSecondes != null
+    val distanceKm = entrainement.distanceParcourueKm
+    val dureeSecondes = entrainement.dureeReelleSecondes
+    val aUnResultat = distanceKm != null && dureeSecondes != null
     val peutDemarrer = entrainement.exterieur && !entrainement.estComplete
     if (!suivi.actif && !peutDemarrer && !aUnResultat) return
 
@@ -87,13 +89,13 @@ fun SuiviGpsSection(
             }
         }
 
-        if (aUnResultat) {
+        if (distanceKm != null && dureeSecondes != null) {
             DetailChamp(
                 label = stringResource(R.string.suivi_dernier_resultat_label),
                 valeur = stringResource(
                     R.string.suivi_dernier_resultat,
-                    formaterDistance(entrainement.distanceParcourueKm ?: 0f, locale, context),
-                    formaterDuree(entrainement.dureeReelleSecondes ?: 0)
+                    formaterDistance(distanceKm, locale, context),
+                    formaterDuree(dureeSecondes)
                 )
             )
         }

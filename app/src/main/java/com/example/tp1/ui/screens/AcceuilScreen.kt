@@ -1,6 +1,6 @@
 package com.example.tp1.ui.screens
 
-import android.R.attr.checked
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +66,7 @@ fun AccueilScreen(
     }
     val titre = stringResource(R.string.lancement_verification_bio_titre)
     val sousTitre = stringResource(R.string.lancement_authentification_subtitle)
+    val messageEchec = stringResource(R.string.verrouillage_non_active)
     AccueilContent(
         uiState = uiState,
         verrouillageActif = verrouillageActif,
@@ -77,13 +78,15 @@ fun AccueilScreen(
         onLangueChoisie = ::changerLangueApp,
         onAuthChoisie = { voulu ->
             if (voulu) {
-                // Turning ON requires a successful authentication first
+                // Activer le verrouillage exige d'abord une authentification réussie
                 biometricAuthManager.authenticate(
                     title = titre,
                     subtitle = sousTitre,
                     onSuccess = { viewModel.setVerrouillage(true) },
-                    onFailed = { },
-                    onError = { _, _ -> }
+                    // Échec ou annulation : le verrouillage reste désactivé et l'utilisateur en est informé
+                    onError = { _, _ ->
+                        Toast.makeText(context, messageEchec, Toast.LENGTH_LONG).show()
+                    }
                 )
             } else {
                 viewModel.setVerrouillage(false)
@@ -122,7 +125,6 @@ fun AccueilContent(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     BoutonLangue(onLangueChoisie = onLangueChoisie)
-                    //TODO:
                     ToggleAuthentification(
                         checked = verrouillageActif,
                         onToggleChange = onAuthChoisie

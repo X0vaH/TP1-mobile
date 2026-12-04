@@ -96,10 +96,6 @@
     <string name="exercice_series_repetitions">%1$s × %2$s</string>
     <string name="exercice_charge">Charge : %1$s kg</string>
     <string name="exercice_equipement">Équipement : %1$s</string>
-    <string name="exercice_distance_km">Distance : %1$s km</string>
-    <string name="exercice_distance_mi">Distance : %1$s mi</string>
-    <string name="exercice_duree">Durée : %1$s</string>
-    <string name="exercice_rappel">Rappel : %1$s à %2$s</string>
     <string name="reessayer">Réessayer</string>
     <string name="chargement_consignes_cd">Chargement des consignes</string>
 
@@ -209,10 +205,11 @@
     <string name="deverrouiller_avec_biometrie_label">Déverrouiller avec la biométrie</string>
     <string name="lancement_verification_bio_titre">Vérification Biométrique</string>
     <string name="lancement_authentification_subtitle">Authentification de l\'application d\'entrainement</string>
-    <string name="success_auth_log_msg">Succès depuis le manager !</string>
-    <string name="fail_auth_log_msg">Échec ponctuel</string>
-    <string name="error_auth_log_msg">Erreur [%1$d] : %2$s</string>
-    <string name="auth_not_activated_log_msg">Biométrie non configurée.</string>
-    <string name="verroullage_active_description_auth_toggle">Verroullage activé</string>
-    <string name="verroullage_desactive_description_auth_toggle">Verroullage desactivé</string>
+    <string name="verrouillage_active_description_auth_toggle">Verrouillage activé</string>
+    <string name="verrouillage_desactive_description_auth_toggle">Verrouillage désactivé</string>
+    <string name="verrouillage_indisponible_description">Verrouillage indisponible</string>
+    <string name="verrouillage_indisponible_titre">Verrouillage indisponible</string>
+    <string name="verrouillage_indisponible_message">Pour verrouiller l\'application, l\'appareil doit être protégé par une empreinte, un visage, un code, un schéma ou un NIP. Configurez-en un dans les paramètres de l\'appareil, puis revenez ici.</string>
+    <string name="verrouillage_non_active">Verrouillage non activé : l\'authentification a échoué ou a été annulée.</string>
+    <string name="biometrie_indisponible">Authentification indisponible sur cet appareil.</string>
 </resources>

@@ -53,12 +53,7 @@ fun ExerciceSeanceEntity.toModel(): ExerciceSeance {
         equipement = this.equipement,
         series = this.series,
         repetitions = this.repetitions,
-        charge = this.charge,
-        tempRappelPrevue = this.tempRappelPrevue,
-        rappelIsActif = this.rappelIsActif,
-        rappelIsEnovyer = this.rappelIsEnovyer,
-        distance = this.distance,
-        duree = this.duree
+        charge = this.charge
     )
 }
 
@@ -72,12 +67,7 @@ fun ExerciceSeance.toEntity(entrainementId: Int): ExerciceSeanceEntity {
         equipement = this.equipement,
         series = this.series,
         repetitions = this.repetitions,
-        charge = this.charge,
-        tempRappelPrevue = this.tempRappelPrevue,
-        rappelIsActif = this.rappelIsActif,
-        rappelIsEnovyer = this.rappelIsEnovyer,
-        distance = this.distance,
-        duree = this.duree
+        charge = this.charge
     )
 }
 
